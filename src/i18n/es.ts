@@ -51,7 +51,7 @@ export const es = {
   features: {
     eyebrow: 'Lo que nos hace distintos',
     title: 'Así se entrena en TEchNNIS.',
-    tabs: ['La clase', 'La pared', 'La app', 'El estudio'],
+    tabs: ['El estudio', 'La clase', 'La pared', 'La app'],
     prev: 'Anterior',
     next: 'Siguiente',
     label: 'Cómo funciona TEchNNIS',

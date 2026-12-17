@@ -1,6 +1,6 @@
 ---
 // "How you train at TEchNNIS": one carousel holding the class, the wall, the app and the studio.
-// Tabs and arrows move between slides; phones can swipe. Links to #clase, #pared, #app or #estudio
+// Tabs and arrows move between slides; phones can swipe. Links to #estudio, #clase, #pared or #app
 // open the right slide. Without JavaScript the slides still scroll sideways.
 import ClassTimeline from './ClassTimeline.astro';
 import TargetWall from './TargetWall.astro';
@@ -11,7 +11,7 @@ import type { Dict } from '../../i18n/es';
 interface Props { d: Dict }
 const { d } = Astro.props;
 const F = d.features;
-const ids = ['clase', 'pared', 'app', 'estudio'];
+const ids = ['estudio', 'clase', 'pared', 'app'];
 ---
 <section class="feat" id="metodo" aria-roledescription="carousel" aria-label={F.label} data-car>
   <div class="wrap feat__head">
@@ -35,10 +35,10 @@ const ids = ['clase', 'pared', 'app', 'estudio'];
     <div class="feat__progress" aria-hidden="true"><span data-bar></span></div>
   </div>
   <div class="feat__track" data-track>
+    <div class="feat__slide" role="tabpanel" id="slide-estudio" aria-labelledby="tab-estudio"><Studio d={d} /></div>
     <div class="feat__slide" role="tabpanel" id="slide-clase" aria-labelledby="tab-clase"><ClassTimeline d={d} /></div>
     <div class="feat__slide" role="tabpanel" id="slide-pared" aria-labelledby="tab-pared"><TargetWall d={d} /></div>
     <div class="feat__slide" role="tabpanel" id="slide-app" aria-labelledby="tab-app"><AppPreview d={d} /></div>
-    <div class="feat__slide" role="tabpanel" id="slide-estudio" aria-labelledby="tab-estudio"><Studio d={d} /></div>
   </div>
 </section>
 

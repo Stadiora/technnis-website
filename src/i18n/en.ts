@@ -53,7 +53,7 @@ export const en: Dict = {
   features: {
     eyebrow: 'What makes us different',
     title: 'How you train at TEchNNIS.',
-    tabs: ['The class', 'The wall', 'The app', 'The studio'],
+    tabs: ['The studio', 'The class', 'The wall', 'The app'],
     prev: 'Previous',
     next: 'Next',
     label: 'How TEchNNIS works',
