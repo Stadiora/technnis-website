@@ -1,5 +1,5 @@
 ---
-// Location card (address and Google Maps link) next to the FAQ accordion.
+// The questions (centred list) followed by the location (address, Google Maps link and a small map).
 // The FAQ shows the first SHOWN questions; a "More questions" row expands the rest (all show without JavaScript).
 import type { Dict } from '../../i18n/es';
 import { ADDRESS } from '../../site.config';
@@ -9,74 +9,75 @@ const { d } = Astro.props;
 const SHOWN = 4;
 const hiddenCount = Math.max(0, d.faq.items.length - SHOWN);
 ---
-<section class="section section--paper lf">
-  <div class="wrap lf__grid">
-    <div id="ubicacion" class="reveal">
-      <p class="eyebrow">{d.location.eyebrow}</p>
-      <h2>{d.location.title}</h2>
-      <div class="loc">
-        <svg class="loc__map" viewBox="0 0 400 260" role="img" aria-label={d.location.mapAlt}>
-          <rect width="400" height="260" rx="16" fill="#0d221e" />
-          <g stroke="#24463e" stroke-width="10" stroke-linecap="round" fill="none">
-            <path d="M-10 180 C 90 160, 160 120, 230 118 S 360 90, 420 60" />
-            <path d="M120 -10 L 170 270" />
-            <path d="M300 -10 L 260 270" />
-          </g>
-          <g stroke="#1a3a33" stroke-width="5" fill="none"><path d="M-10 60 L 420 200" /><path d="M40 270 L 380 -10" /></g>
-          <text x="236" y="104" fill="#a9bab4" font-size="12" font-family="Inter, sans-serif">Av. Toluca</text>
-          <circle cx="205" cy="124" r="26" fill="rgba(182,210,42,0.18)" />
-          <circle cx="205" cy="124" r="11" fill="#b6d22a" stroke="#0d221e" stroke-width="3" />
-        </svg>
-        <p class="loc__street">{d.location.street}</p>
-        <p class="loc__area">{d.location.area}</p>
-        <a class="btn btn--ghost" href={ADDRESS.mapsUrl} rel="noopener" target="_blank">{d.location.maps}</a>
-      </div>
-    </div>
-    <div id="preguntas" class="reveal">
+<section class="section section--paper" id="preguntas">
+  <div class="wrap faq-wrap">
+    <div class="head head--center reveal">
       <p class="eyebrow">{d.faq.eyebrow}</p>
       <h2>{d.faq.title}</h2>
-      <div class="faq" data-faq>
-        {d.faq.items.map((f, i) => (
-          <details class={i >= SHOWN ? 'faq__more' : undefined}>
-            <summary>{f.q}</summary>
-            <p>{f.a}{f.cta && <> <a href="#registro">{f.cta}</a></>}</p>
-          </details>
-        ))}
-        {hiddenCount > 0 && (
-          <button type="button" class="faq__toggle" aria-expanded="false" data-more={`${d.faq.more} (+${hiddenCount})`} data-less={d.faq.less} hidden>
-            <span>{`${d.faq.more} (+${hiddenCount})`}</span>
-          </button>
-        )}
-      </div>
+    </div>
+    <div class="faq reveal" data-faq>
+      {d.faq.items.map((f, i) => (
+        <details class={i >= SHOWN ? 'faq__more' : undefined}>
+          <summary>{f.q}</summary>
+          <p>{f.a}{f.cta && <> <a href="#registro">{f.cta}</a></>}</p>
+        </details>
+      ))}
+      {hiddenCount > 0 && (
+        <button type="button" class="faq__toggle" aria-expanded="false" data-more={`${d.faq.more} (+${hiddenCount})`} data-less={d.faq.less} hidden>
+          <span>{`${d.faq.more} (+${hiddenCount})`}</span>
+        </button>
+      )}
     </div>
   </div>
 </section>
 
+<section class="loc-sec" id="ubicacion">
+  <div class="wrap loc reveal">
+    <div>
+      <p class="eyebrow">{d.location.eyebrow}</p>
+      <h2>{d.location.title}</h2>
+      <p class="loc__street">{d.location.street}</p>
+      <p class="loc__area">{d.location.area}</p>
+      <a class="btn btn--ghost" href={ADDRESS.mapsUrl} rel="noopener" target="_blank">{d.location.maps}</a>
+    </div>
+    <svg class="loc__map" viewBox="0 0 400 260" role="img" aria-label={d.location.mapAlt}>
+      <rect width="400" height="260" rx="8" fill="#173a31" />
+      <g stroke="#2b5247" stroke-width="10" stroke-linecap="round" fill="none">
+        <path d="M-10 180 C 90 160, 160 120, 230 118 S 360 90, 420 60" />
+        <path d="M120 -10 L 170 270" />
+        <path d="M300 -10 L 260 270" />
+      </g>
+      <g stroke="#214439" stroke-width="5" fill="none"><path d="M-10 60 L 420 200" /><path d="M40 270 L 380 -10" /></g>
+      <text x="236" y="104" fill="#c9d4cf" font-size="12" font-family="Inter, sans-serif">Av. Toluca</text>
+      <circle cx="205" cy="124" r="26" fill="rgba(182,210,42,0.2)" />
+      <circle cx="205" cy="124" r="11" fill="#b6d22a" stroke="#173a31" stroke-width="3" />
+    </svg>
+  </div>
+</section>
+
 <style>
-  .lf { padding-top: 0; }
-  .lf__grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
-  .lf h2 { font-size: clamp(30px, 3.4vw, 42px); }
-  .loc { margin-top: 26px; }
-  .loc__map { width: 100%; height: auto; display: block; margin-bottom: 20px; }
-  .loc__street { margin: 0; font-weight: 700; font-size: 18px; }
-  .loc__area { margin: 2px 0 18px; color: var(--paper-muted); }
-  .faq { margin-top: 26px; border-top: 1px solid rgba(16, 36, 31, 0.15); }
-  .faq details { border-bottom: 1px solid rgba(16, 36, 31, 0.15); }
-  .faq summary { list-style: none; cursor: pointer; padding: 18px 40px 18px 0; font-weight: 600; position: relative; }
+  .faq-wrap { max-width: 900px; }
+  .faq { border-top: 1px solid var(--line-strong); }
+  .faq details { border-bottom: 1px solid var(--line-strong); }
+  .faq summary { list-style: none; cursor: pointer; padding: 20px 44px 20px 4px; font-size: 16px; font-weight: 500; position: relative; }
   .faq summary::-webkit-details-marker { display: none; }
-  .faq summary::after { content: ''; position: absolute; right: 6px; top: 24px; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform 0.25s var(--ease); }
-  .faq details[open] summary::after { transform: rotate(-135deg); top: 28px; }
+  .faq summary::after { content: ''; position: absolute; right: 10px; top: 26px; width: 8px; height: 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 0.25s var(--ease); }
+  .faq details[open] summary::after { transform: rotate(-135deg); top: 30px; }
   .faq summary:hover { color: var(--violet); }
-  .faq details p { margin: 0 0 20px; color: var(--paper-muted); max-width: 60ch; }
+  .faq details p { margin: 0 0 22px 4px; color: var(--muted); max-width: 64ch; }
   .faq details p a { color: var(--violet); font-weight: 600; }
   .faq.is-collapsed .faq__more { display: none; }
   .faq__more { animation: faq-in 0.45s var(--ease) both; }
   @keyframes faq-in { from { opacity: 0; transform: translateY(-6px); } }
-  .faq__toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; border: 0; border-bottom: 1px solid rgba(16, 36, 31, 0.15); background: none; color: var(--violet); font: 700 17px var(--body); cursor: pointer; text-align: left; }
-  .faq__toggle::after { content: '+'; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--violet); color: #fff; font-size: 20px; line-height: 1; transition: transform 0.3s var(--ease); }
+  .faq__toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 4px; border: 0; border-bottom: 1px solid var(--line-strong); background: none; color: var(--violet); font: 600 13px var(--body); letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; text-align: left; }
+  .faq__toggle::after { content: '+'; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid currentColor; font-size: 18px; font-weight: 400; line-height: 1; transition: transform 0.3s var(--ease); }
   .faq__toggle[aria-expanded='true']::after { transform: rotate(45deg); }
-  .faq__toggle:hover span { text-decoration: underline; text-underline-offset: 4px; }
-  @media (max-width: 860px) { .lf__grid { grid-template-columns: 1fr; } }
+  .loc-sec { padding: clamp(72px, 9vw, 110px) 0; }
+  .loc { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+  .loc__map { width: 100%; height: auto; display: block; }
+  .loc__street { margin: 24px 0 0; font-weight: 600; font-size: 18px; }
+  .loc__area { margin: 2px 0 26px; color: var(--muted); }
+  @media (max-width: 860px) { .loc { grid-template-columns: 1fr; } }
 </style>
 
 <script>

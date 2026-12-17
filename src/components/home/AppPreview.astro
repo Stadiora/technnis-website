@@ -11,7 +11,7 @@ const bars = [
   { s: 'S1', v: 2 }, { s: 'S3', v: 3 }, { s: 'S5', v: 3 }, { s: 'S7', v: 4 }, { s: 'S9', v: 6 }, { s: 'S11', v: 5 },
 ];
 ---
-<section class="section section--ink2" id="app">
+<div class="slide-body" id="app">
   <div class="wrap app">
     <div class="app__copy reveal">
       <p class="eyebrow">{d.app.eyebrow}</p>
@@ -26,7 +26,7 @@ const bars = [
     <div class="phones reveal">
       <div class="phone phone--a" data-counter data-goal="3">
         <p class="phone__try">{d.app.tryIt}</p>
-        <div class="phone__screen">
+        <div class="phone__screen theme-dark">
           <p class="ph__title">{C.title}</p>
           <p class="ph__sub">{C.sub}</p>
           <p class="ph__q">{C.question}</p>
@@ -42,7 +42,7 @@ const bars = [
       </div>
 
       <div class="phone phone--b" aria-label={P.chartLabel} role="img">
-        <div class="phone__screen">
+        <div class="phone__screen theme-dark">
           <p class="ph__title">{P.title}</p>
           <p class="ph__sub">{P.sub}</p>
           <div class="chart" aria-hidden="true">
@@ -62,7 +62,7 @@ const bars = [
       </div>
     </div>
   </div>
-</section>
+</div>
 
 <style>
   .app { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
@@ -71,14 +71,14 @@ const bars = [
   .app__list li::before { content: ''; position: absolute; left: 0; top: 7px; width: 14px; height: 14px; border-radius: 50%; background: var(--lime); box-shadow: inset -3px -2px 0 rgba(0, 0, 0, 0.12); }
   .phones { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
   .phone--b { margin-top: 56px; }
-  .phone__try { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--lime); text-align: center; }
+  .phone__try { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--violet); text-align: center; }
   .phone__screen { background: #0b1d19; border: 8px solid #20332e; border-radius: 34px; padding: 26px 18px 20px; box-shadow: 0 40px 60px -30px rgba(0, 0, 0, 0.8); min-height: 480px; display: flex; flex-direction: column; }
   .ph__title { margin: 0; font-weight: 700; font-size: 17px; }
   .ph__sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
   .ph__q { margin: 28px 0 0; text-align: center; font-size: 14px; color: #c9d6d1; }
   .ph__count { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 22px; }
   .ph__count p { margin: 0; font-family: var(--display); }
-  .ph__count output { font-size: 76px; font-weight: 800; color: var(--lime); line-height: 1; }
+  .ph__count output { font-size: 84px; font-weight: 400; color: var(--lime); line-height: 1; }
   .ph__count span { font-size: 22px; color: var(--muted); }
   .ph__step { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: none; font-size: 22px; cursor: pointer; line-height: 1; }
   .ph__step:hover { border-color: var(--lime); color: var(--lime); }

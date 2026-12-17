@@ -1,0 +1,156 @@
+---
+// "How you train at TEchNNIS": one carousel holding the class, the wall, the app and the studio.
+// Tabs and arrows move between slides; phones can swipe. Links to #clase, #pared, #app or #estudio
+// open the right slide. Without JavaScript the slides still scroll sideways.
+import ClassTimeline from './ClassTimeline.astro';
+import TargetWall from './TargetWall.astro';
+import AppPreview from './AppPreview.astro';
+import Studio from './Studio.astro';
+import type { Dict } from '../../i18n/es';
+
+interface Props { d: Dict }
+const { d } = Astro.props;
+const F = d.features;
+const ids = ['clase', 'pared', 'app', 'estudio'];
+---
+<section class="feat" id="metodo" aria-roledescription="carousel" aria-label={F.label} data-car>
+  <div class="wrap feat__head">
+    <div class="reveal">
+      <p class="eyebrow">{F.eyebrow}</p>
+      <h2>{F.title}</h2>
+    </div>
+    <div class="feat__nav reveal">
+      <div class="feat__tabs" role="tablist" aria-label={F.label}>
+        {F.tabs.map((t, i) => (
+          <button type="button" role="tab" id={`tab-${ids[i]}`} aria-controls={`slide-${ids[i]}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={i}>
+            <span class="feat__n">{String(i + 1).padStart(2, '0')}</span>{t}
+          </button>
+        ))}
+      </div>
+      <div class="feat__arrows">
+        <button type="button" class="feat__arrow" data-prev aria-label={F.prev}><span aria-hidden="true">←</span></button>
+        <button type="button" class="feat__arrow" data-next aria-label={F.next}><span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+    <div class="feat__progress" aria-hidden="true"><span data-bar></span></div>
+  </div>
+  <div class="feat__track" data-track>
+    <div class="feat__slide" role="tabpanel" id="slide-clase" aria-labelledby="tab-clase"><ClassTimeline d={d} /></div>
+    <div class="feat__slide" role="tabpanel" id="slide-pared" aria-labelledby="tab-pared"><TargetWall d={d} /></div>
+    <div class="feat__slide" role="tabpanel" id="slide-app" aria-labelledby="tab-app"><AppPreview d={d} /></div>
+    <div class="feat__slide" role="tabpanel" id="slide-estudio" aria-labelledby="tab-estudio"><Studio d={d} /></div>
+  </div>
+</section>
+
+<style>
+  .feat { padding: clamp(88px, 11vw, 140px) 0; background: var(--sand); }
+  .feat__head { display: grid; gap: 34px; margin-bottom: clamp(36px, 5vw, 56px); }
+  .feat__head > * { min-width: 0; }
+  .feat__nav { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .feat__tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .feat__tabs button { display: inline-flex; align-items: baseline; gap: 8px; padding: 10px 16px; border: 1px solid transparent; border-radius: 6px; background: none; cursor: pointer; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); transition: color 0.2s, background 0.2s, border-color 0.2s; }
+  .feat__tabs button:hover { color: var(--green); }
+  .feat__tabs [aria-selected='true'] { background: var(--white); border-color: var(--line); color: var(--green); }
+  .feat__n { font-size: 11px; color: var(--violet); }
+  .feat__arrows { display: flex; gap: 8px; }
+  .feat__arrow { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line-strong); background: none; cursor: pointer; font-size: 18px; transition: background 0.2s, color 0.2s; }
+  .feat__arrow:hover:not(:disabled) { background: var(--green); color: var(--sand-2); }
+  .feat__arrow:disabled { opacity: 0.3; cursor: default; }
+  .feat__progress { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .feat__progress span { display: block; height: 100%; width: 25%; background: var(--green); transform-origin: left; transition: transform 0.5s var(--ease); }
+  .feat__track { display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; transition: height 0.5s var(--ease); scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .feat__track::-webkit-scrollbar { display: none; }
+  .feat__slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; transition: opacity 0.5s; }
+  .js-car .feat__slide:not(.is-active) { opacity: 0.25; }
+  /* Inside the carousel the tabs already say which slide this is. */
+  .feat__slide :global(.eyebrow) { display: none; }
+  @media (max-width: 700px) {
+    .feat__tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: -20px; padding: 0 20px; scrollbar-width: none; }
+    .feat__tabs::-webkit-scrollbar { display: none; }
+    .feat__tabs button { flex: none; }
+    .feat__arrows { display: none; }
+  }
+</style>
+
+<script>
+  // Tabbed carousel: tabs, arrows, swipe and keyboard all move the same scroll-snapped track.
+  // The active slide is the one the track has settled on; the others are inert until shown.
+  document.querySelectorAll<HTMLElement>('[data-car]').forEach((car) => {
+    const track = car.querySelector<HTMLElement>('[data-track]')!;
+    const slides = [...track.children] as HTMLElement[];
+    const tabs = [...car.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const prev = car.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = car.querySelector<HTMLButtonElement>('[data-next]')!;
+    const bar = car.querySelector<HTMLElement>('[data-bar]')!;
+    let active = -1;
+    car.classList.add('js-car');
+    // The track takes the height of the slide on show, so a short slide leaves no gap below it.
+    const fit = () => { if (active >= 0) track.style.height = `${slides[active].offsetHeight}px`; };
+    const ro = new ResizeObserver(fit);
+    slides.forEach((s) => ro.observe(s));
+
+    const mark = (i: number) => {
+      if (i === active) return;
+      active = i;
+      slides.forEach((s, k) => {
+        s.classList.toggle('is-active', k === i);
+        s.inert = k !== i;
+      });
+      tabs.forEach((t, k) => {
+        t.setAttribute('aria-selected', String(k === i));
+        t.tabIndex = k === i ? 0 : -1;
+      });
+      prev.disabled = i === 0;
+      next.disabled = i === slides.length - 1;
+      bar.style.transform = `translateX(${i * 100}%)`;
+      fit();
+    };
+    const go = (i: number, smooth = true) => {
+      const k = Math.max(0, Math.min(slides.length - 1, i));
+      track.scrollTo({ left: slides[k].offsetLeft - track.offsetLeft, behavior: smooth ? 'smooth' : 'auto' });
+      mark(k);
+    };
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => go(i));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const k = (i + d + tabs.length) % tabs.length;
+        go(k);
+        tabs[k].focus();
+      });
+    });
+    prev.addEventListener('click', () => go(active - 1));
+    next.addEventListener('click', () => go(active + 1));
+
+    // Swipes: once the track settles, the slide nearest its left edge is the active one.
+    let settle = 0;
+    track.addEventListener('scroll', () => {
+      clearTimeout(settle);
+      settle = window.setTimeout(() => mark(Math.round(track.scrollLeft / track.clientWidth)), 90);
+    }, { passive: true });
+
+    // Links to a slide (#clase, #pared, #app, #estudio) open it and bring the carousel into view.
+    const openHash = (hash: string, smooth: boolean) => {
+      const target = hash.length > 1 ? track.querySelector(hash) : null;
+      const i = target ? slides.findIndex((s) => s.contains(target)) : -1;
+      if (i < 0) return false;
+      go(i, smooth);
+      car.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+      return true;
+    };
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
+      if (!a || a.pathname !== location.pathname) return;
+      if (openHash(a.hash, true)) {
+        e.preventDefault();
+        history.replaceState(null, '', a.hash);
+      }
+    });
+    addEventListener('resize', () => go(active, false));
+    mark(0);
+    if (location.hash) openHash(location.hash, false);
+  });
+</script>

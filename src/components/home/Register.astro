@@ -9,7 +9,6 @@ const R = d.register;
 const viaWhatsApp = Boolean(CONTACT.whatsapp);
 ---
 <section class="section reg" id="registro">
-  <div class="lines" aria-hidden="true"></div>
   <div class="wrap reg__grid">
     <div class="reveal">
       <p class="eyebrow">{R.eyebrow}</p>
@@ -55,22 +54,22 @@ const viaWhatsApp = Boolean(CONTACT.whatsapp);
 </section>
 
 <style>
-  .reg { background: radial-gradient(900px 500px at 90% 20%, rgba(91, 45, 158, 0.3), transparent 60%), var(--ink); overflow: hidden; }
+  .reg { background: var(--sand); }
   .reg__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; position: relative; }
-  .reg__form { background: var(--ink-2); border: 1px solid var(--line); border-radius: 22px; padding: clamp(22px, 3vw, 34px); display: grid; gap: 22px; }
+  .reg__form { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: clamp(22px, 3vw, 34px); display: grid; gap: 22px; }
   .fld { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
-  .fld > span, .fld legend { font-weight: 600; font-size: 15px; padding: 0; margin-bottom: 8px; }
-  .fld input[type='text'] { min-height: 50px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--ink); color: var(--text); font: inherit; }
-  .fld input[type='text']:focus { outline: 2px solid var(--lime); outline-offset: 1px; border-color: transparent; }
-  .fld input[aria-invalid='true'] { border-color: #f08a6a; }
-  .fld__err { color: #f3a58c; font-size: 13px; }
+  .fld > span, .fld legend { font-weight: 600; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding: 0; margin-bottom: 8px; }
+  .fld input[type='text'] { min-height: 50px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--sand-2); color: var(--text); font: inherit; }
+  .fld input[type='text']:focus { outline: 2px solid var(--green); outline-offset: 1px; border-color: transparent; }
+  .fld input[aria-invalid='true'] { border-color: #b3412a; }
+  .fld__err { color: #a63a24; font-size: 13px; }
   .opts { display: flex; flex-wrap: wrap; gap: 8px; }
   .opt { position: relative; cursor: pointer; }
   .opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-  .opt span { display: inline-block; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line-strong); font-size: 14px; font-weight: 600; transition: background 0.2s, border-color 0.2s, color 0.2s; }
-  .opt input:checked + span { background: var(--lime); border-color: var(--lime); color: var(--ink); }
-  .opt input:focus-visible + span { outline: 3px solid var(--lime); outline-offset: 2px; }
-  .reg__submit { width: 100%; min-height: 54px; font-size: 17px; }
+  .opt span { display: inline-block; padding: 10px 16px; border-radius: 6px; border: 1px solid var(--line-strong); font-size: 14px; font-weight: 600; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+  .opt input:checked + span { background: var(--green); border-color: var(--green); color: var(--sand-2); }
+  .opt input:focus-visible + span { outline: 3px solid var(--lime-deep); outline-offset: 2px; }
+  .reg__submit { width: 100%; min-height: 54px; }
   .reg__fine { margin: -8px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
   @media (max-width: 860px) { .reg__grid { grid-template-columns: 1fr; } }
 </style>

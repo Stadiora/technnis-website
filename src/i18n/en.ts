@@ -50,9 +50,21 @@ export const en: Dict = {
       { value: '10', label: 'balls counted in every challenge' },
     ],
   },
-  reel: {
-    title: 'Come for the workout. Stay for the game.',
+  features: {
+    eyebrow: 'What makes us different',
+    title: 'How you train at TEchNNIS.',
+    tabs: ['The class', 'The wall', 'The app', 'The studio'],
+    prev: 'Previous',
+    next: 'Next',
+    label: 'How TEchNNIS works',
+    studioCta: 'Sign up',
+  },
+  closing: {
+    title: 'Come play.',
+    text: 'We open in March 2027. Sign up and you’ll hear first.',
     cta: 'Sign up',
+  },
+  video: {
     note: 'Illustrative video',
     pause: 'Pause video',
     play: 'Play video',
@@ -309,6 +321,8 @@ export const en: Dict = {
     whatsappAcademy: 'Hi TEchNNIS, I run an academy and would like to know more.',
   },
   footer: {
+    line: 'Just show up and play. We take care of the rest.',
+    cta: 'Sign up',
     tagline: 'Indoor tennis studio',
     address: 'Av. Toluca 1086, Olivar de los Padres, Mexico City',
     explore: 'Explore',

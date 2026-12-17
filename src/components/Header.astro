@@ -1,7 +1,9 @@
 ---
-// Sticky top bar: logo, section links for the current page, language switch and the main call to action.
+// Top bar: logo, section links for the current page, language switch and the main call to action.
+// On the home page it floats over the hero video (light logo) and turns sand with the dark logo once you scroll.
 import { Image } from 'astro:assets';
 import logo from '../assets/img/logo.png';
+import logoDark from '../assets/img/logo-dark.png';
 import { t, link, type Lang, type PageKey } from '../i18n';
 
 interface Props {
@@ -28,10 +30,11 @@ const items = onHome
     ];
 const cta = onHome ? { href: '#registro', label: d.nav.cta } : { href: '#contacto', label: d.nav.ctaAcademies };
 ---
-<header class="hdr" data-hdr>
+<header class={`hdr${onHome ? ' hdr--over' : ''}`} data-hdr>
   <div class="wrap hdr__in">
     <a class="hdr__logo" href={link('home', lang)} aria-label={d.nav.home}>
-      <Image src={logo} alt="TEchNNIS" width={180} densities={[1, 2]} loading="eager" />
+      <Image class="hdr__logo-light" src={logo} alt="TEchNNIS" width={170} densities={[1, 2]} loading="eager" />
+      <Image class="hdr__logo-dark" src={logoDark} alt="" width={170} densities={[1, 2]} loading="eager" />
     </a>
     <button class="hdr__toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-toggle>
       <span class="sr">{d.nav.menu}</span>
@@ -45,41 +48,52 @@ const cta = onHome ? { href: '#registro', label: d.nav.cta } : { href: '#contact
         <a class="hdr__lang" href={link(page, other)} hreflang={other} lang={other} aria-label={d.nav.switchTo}>
           {d.nav.switchShort}
         </a>
-        <a class="btn btn--lime hdr__cta" href={cta.href}>{cta.label}</a>
+        <a class="btn hdr__cta" href={cta.href}>{cta.label}</a>
       </div>
     </nav>
   </div>
 </header>
 
 <style>
-  .hdr { position: sticky; top: 0; z-index: 50; background: rgba(13, 34, 30, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid transparent; transition: border-color 0.3s, background 0.3s; }
-  .hdr.is-scrolled { border-color: var(--line); background: rgba(13, 34, 30, 0.92); }
-  .hdr__in { display: flex; align-items: center; gap: 24px; min-height: 72px; }
-  .hdr__logo { flex: none; display: block; }
-  .hdr__logo img { width: 160px; height: auto; }
+  .hdr { position: sticky; top: 0; z-index: 50; background: rgba(235, 229, 219, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); color: var(--green); transition: background 0.35s, border-color 0.35s, color 0.35s; }
+  .hdr--over { position: fixed; inset: 0 0 auto; background: transparent; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; color: #fff; }
+  .hdr--over.is-scrolled { background: rgba(235, 229, 219, 0.97); border-color: var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--green); }
+  .hdr__in { display: flex; align-items: center; gap: 24px; min-height: 76px; }
+  .hdr__logo { flex: none; display: grid; }
+  .hdr__logo img { grid-area: 1 / 1; width: 150px; height: auto; transition: opacity 0.35s; }
+  .hdr__logo-light { opacity: 0; }
+  .hdr--over:not(.is-scrolled) .hdr__logo-light { opacity: 1; }
+  .hdr--over:not(.is-scrolled) .hdr__logo-dark { opacity: 0; }
   .hdr__nav { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-  .hdr__nav ul { display: flex; gap: 4px; list-style: none; margin: 0 auto; padding: 0; }
-  .hdr__nav ul a { display: block; padding: 8px 12px; border-radius: 8px; font-size: 15px; font-weight: 500; color: var(--muted); text-decoration: none; transition: color 0.2s; }
-  .hdr__nav ul a:hover { color: var(--text); }
+  .hdr__nav ul { display: flex; gap: 2px; list-style: none; margin: 0 auto; padding: 0; }
+  .hdr__nav ul a { display: block; padding: 8px 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; opacity: 0.8; transition: opacity 0.2s; }
+  .hdr__nav ul a:hover { opacity: 1; }
   .hdr__end { display: flex; align-items: center; gap: 10px; }
-  .hdr__lang { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-decoration: none; }
-  .hdr__lang:hover { border-color: var(--lime); color: var(--lime); }
-  .hdr__cta { min-height: 42px; padding: 0 20px; font-size: 15px; }
-  .hdr__toggle { display: none; margin-left: auto; width: 44px; height: 44px; border: 1px solid var(--line-strong); border-radius: 12px; background: none; cursor: pointer; }
+  .hdr__lang { display: grid; place-items: center; min-width: 40px; height: 40px; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-decoration: none; opacity: 0.8; }
+  .hdr__lang:hover { opacity: 1; }
+  .hdr__cta { min-height: 42px; padding: 0 18px; font-size: 12px; background: var(--green); color: var(--sand-2); }
+  .hdr__cta:hover { background: var(--green-deep); }
+  .hdr--over:not(.is-scrolled) .hdr__cta { background: rgba(255, 253, 249, 0.14); color: #fff; border-color: rgba(255, 255, 255, 0.55); backdrop-filter: blur(6px); }
+  .hdr--over:not(.is-scrolled) .hdr__cta:hover { background: var(--sand-2); color: var(--green); }
+  .hdr__toggle { display: none; margin-left: auto; width: 44px; height: 44px; border: 1px solid currentColor; border-radius: 6px; background: none; cursor: pointer; opacity: 0.85; }
   .bars { display: grid; gap: 6px; width: 18px; margin: auto; }
-  .bars i { display: block; height: 2px; background: var(--text); border-radius: 2px; transition: transform 0.25s var(--ease); }
+  .bars i { display: block; height: 1.5px; background: currentColor; border-radius: 2px; transition: transform 0.25s var(--ease); }
   .hdr__toggle[aria-expanded='true'] .bars i:first-child { transform: translateY(4px) rotate(45deg); }
   .hdr__toggle[aria-expanded='true'] .bars i:last-child { transform: translateY(-4px) rotate(-45deg); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   @media (max-width: 1040px) {
     .hdr__toggle { display: block; }
-    .hdr__nav { position: absolute; inset: 72px 0 auto; flex-direction: column; align-items: stretch; gap: 16px; padding: 12px 20px 24px; background: var(--ink); border-bottom: 1px solid var(--line); display: none; }
+    .hdr__nav { position: absolute; inset: 76px 0 auto; flex-direction: column; align-items: stretch; gap: 16px; padding: 12px 20px 24px; background: var(--sand); color: var(--green); border-bottom: 1px solid var(--line); display: none; }
     .hdr__nav.is-open { display: flex; }
     .hdr__nav ul { flex-direction: column; margin: 0; }
-    .hdr__nav ul a { padding: 12px 4px; font-size: 18px; color: var(--text); border-bottom: 1px solid var(--line); border-radius: 0; }
+    .hdr__nav ul a { padding: 14px 4px; font-size: 14px; opacity: 1; border-bottom: 1px solid var(--line); }
     .hdr__end { justify-content: space-between; }
-    .hdr__cta { flex: 1; min-height: 48px; }
+    .hdr__cta, .hdr--over:not(.is-scrolled) .hdr__cta { flex: 1; min-height: 48px; background: var(--green); color: var(--sand-2); border-color: transparent; }
+    /* With the menu open over the video, switch to the solid bar so the menu reads as one panel. */
+    .hdr--over.is-menu { background: var(--sand); color: var(--green); }
+    .hdr--over.is-menu .hdr__logo-light { opacity: 0; }
+    .hdr--over.is-menu .hdr__logo-dark { opacity: 1; }
   }
 </style>
 
@@ -92,11 +106,12 @@ const cta = onHome ? { href: '#registro', label: d.nav.cta } : { href: '#contact
     const set = (open: boolean) => {
       btn.setAttribute('aria-expanded', String(open));
       nav.classList.toggle('is-open', open);
+      hdr.classList.toggle('is-menu', open);
     };
     btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
     nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
     document.addEventListener('keydown', (e) => e.key === 'Escape' && set(false));
-    const onScroll = () => hdr.classList.toggle('is-scrolled', window.scrollY > 8);
+    const onScroll = () => hdr.classList.toggle('is-scrolled', window.scrollY > 40);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
   }

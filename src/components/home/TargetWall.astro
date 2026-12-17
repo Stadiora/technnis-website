@@ -18,7 +18,7 @@ const zones: { key: ZoneKey; x: number; y: number; w: number; h: number }[] = [
   { key: 'straight', x: 790, y: 176, w: 170, h: 236 },
 ];
 ---
-<section class="section section--paper" id="pared">
+<div class="slide-body" id="pared">
   <div class="wrap">
     <div class="head reveal">
       <p class="eyebrow">{d.wall.eyebrow}</p>
@@ -61,7 +61,7 @@ const zones: { key: ZoneKey; x: number; y: number; w: number; h: number }[] = [
         <div class="wall__sides" aria-hidden="true"><span>{d.wall.backhand}</span><span>{d.wall.forehand}</span></div>
       </div>
       <div class="wall__info">
-        <div class="game">
+        <div class="game theme-dark">
           <h3>{G.title}</h3>
           <p class="game__hint">{G.hint}</p>
           <ul class="game__hud">
@@ -93,7 +93,7 @@ const zones: { key: ZoneKey; x: number; y: number; w: number; h: number }[] = [
       </div>
     </div>
   </div>
-</section>
+</div>
 
 <style>
   .wall { display: grid; grid-template-columns: 1.45fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: start; }
@@ -115,17 +115,17 @@ const zones: { key: ZoneKey; x: number; y: number; w: number; h: number }[] = [
   .wall :global(.mark) { stroke: #0d221e; stroke-width: 2; }
   .wall :global(.ripple) { fill: none; stroke: #fff; stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: ripple 0.6s ease-out forwards; }
   @keyframes ripple { from { transform: scale(0.3); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
-  .wall :global(.pop) { font: italic 800 30px var(--display); fill: #fff; paint-order: stroke; stroke: #0d221e; stroke-width: 6px; animation: pop 1s var(--ease) forwards; }
+  .wall :global(.pop) { font: italic 400 40px var(--display); fill: #fff; paint-order: stroke; stroke: #0d221e; stroke-width: 6px; animation: pop 1s var(--ease) forwards; }
   .wall :global(.pop.is-hit) { fill: var(--lime); }
   @keyframes pop { 0% { opacity: 0; transform: translateY(10px); } 20% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px); } }
   .wall__sides { display: flex; justify-content: space-between; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--paper-muted); }
   .wall__sides span:last-child { color: var(--violet); }
-  .game { background: var(--ink); color: var(--text); border-radius: 20px; padding: 24px; box-shadow: 0 30px 60px -30px rgba(13, 34, 30, 0.6); }
-  .game h3 { font-size: 24px; font-style: italic; }
+  .game { background: var(--ink); color: var(--text); border-radius: 12px; padding: 24px; box-shadow: 0 30px 60px -30px rgba(13, 34, 30, 0.6); }
+  .game h3 { font-size: 30px; }
   .game__hint { margin: 6px 0 18px; color: var(--muted); font-size: 15px; }
   .game__hud { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .game__hud li { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; }
-  .game__hud strong { font: italic 800 30px/1.1 var(--display); }
+  .game__hud li { background: var(--ink-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; }
+  .game__hud strong { font: 400 36px/1.05 var(--display); }
   .game__hud .is-hit strong { color: var(--lime); }
   .game__hud span { font-size: 12px; color: var(--muted); }
   .bump { animation: bump 0.4s var(--ease); }
@@ -136,13 +136,13 @@ const zones: { key: ZoneKey; x: number; y: number; w: number; h: number }[] = [
   .game__goal { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
   .game__goal span:first-child { color: var(--violet-soft); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
   .game__goal strong { color: var(--text); }
-  .wall__hint { margin: 24px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--violet); }
+  .wall__hint { margin: 24px 0 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid rgba(16, 36, 31, 0.2); background: transparent; color: var(--paper-text); font: 600 14px var(--body); cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+  .chip { min-height: 38px; padding: 0 14px; border-radius: 6px; border: 1.5px solid rgba(16, 36, 31, 0.2); background: transparent; color: var(--paper-text); font: 600 14px var(--body); cursor: pointer; transition: background 0.2s, border-color 0.2s; }
   .chip:hover { border-color: var(--violet); }
-  .chip[aria-pressed='true'] { background: var(--paper-text); border-color: var(--paper-text); color: var(--lime); }
-  .wall__card { margin-top: 12px; background: var(--paper-2); border-radius: 16px; padding: 18px 20px; }
-  .wall__card h4 { margin: 0; font: italic 800 20px var(--display); }
+  .chip[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: var(--sand-2); }
+  .wall__card { margin-top: 12px; background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+  .wall__card h4 { margin: 0; font: 400 26px var(--display); }
   .wall__card p { margin: 6px 0 0; color: var(--paper-muted); font-size: 15px; }
   @media (max-width: 900px) { .wall { grid-template-columns: 1fr; } }
 </style>

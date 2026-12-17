@@ -48,9 +48,21 @@ export const es = {
       { value: '10', label: 'pelotas medidas en cada reto' },
     ],
   },
-  reel: {
-    title: 'Ven por el ejercicio. Quédate por el juego.',
+  features: {
+    eyebrow: 'Lo que nos hace distintos',
+    title: 'Así se entrena en TEchNNIS.',
+    tabs: ['La clase', 'La pared', 'La app', 'El estudio'],
+    prev: 'Anterior',
+    next: 'Siguiente',
+    label: 'Cómo funciona TEchNNIS',
+    studioCta: 'Regístrate',
+  },
+  closing: {
+    title: 'Ven a jugar.',
+    text: 'Abrimos en marzo de 2027. Regístrate y te avisamos primero.',
     cta: 'Regístrate',
+  },
+  video: {
     note: 'Video ilustrativo',
     pause: 'Pausar video',
     play: 'Reproducir video',
@@ -307,6 +319,8 @@ export const es = {
     whatsappAcademy: 'Hola TEchNNIS, tengo una academia y quiero saber más.',
   },
   footer: {
+    line: 'Llegas y entrenas. Nosotros ponemos todo lo demás.',
+    cta: 'Regístrate',
     tagline: 'Estudio de tenis bajo techo',
     address: 'Av. Toluca 1086, Olivar de los Padres, CDMX',
     explore: 'Explora',

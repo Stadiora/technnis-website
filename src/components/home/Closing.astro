@@ -1,0 +1,21 @@
+---
+// A big closing line on sand before the questions: one sentence, the opening date and the sign-up button.
+import type { Dict } from '../../i18n/es';
+
+interface Props { d: Dict }
+const { d } = Astro.props;
+const C = d.closing;
+---
+<section class="close">
+  <div class="wrap close__in reveal">
+    <h2>{C.title}</h2>
+    <p>{C.text}</p>
+    <a class="btn btn--green" href="#registro">{C.cta}</a>
+  </div>
+</section>
+
+<style>
+  .close { background: var(--sand-3); padding: clamp(96px, 14vw, 180px) 0; text-align: center; overflow: hidden; }
+  .close h2 { margin: 0 auto; max-width: none; font-size: clamp(64px, 12vw, 176px); line-height: 0.95; letter-spacing: -0.02em; color: var(--green); }
+  .close p { margin: 28px auto 30px; max-width: 40ch; color: var(--green); font-size: 17px; }
+</style>

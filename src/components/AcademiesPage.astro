@@ -21,7 +21,7 @@ const problemIcons = [
 const wa = CONTACT.whatsapp ? `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(d.contact.whatsappAcademy)}` : '';
 ---
 <Base lang={lang} page="academies">
-  <section class="ah">
+  <section class="ah theme-dark">
     <div class="lines" aria-hidden="true"></div>
     <div class="wrap ah__grid">
       <div>
@@ -172,7 +172,7 @@ const wa = CONTACT.whatsapp ? `https://wa.me/${CONTACT.whatsapp}?text=${encodeUR
     </div>
   </section>
 
-  <section class="section ct" id="contacto">
+  <section class="section ct theme-dark" id="contacto">
     <div class="wrap ct__in reveal">
       <p class="eyebrow">{d.contact.academies.eyebrow}</p>
       <h2>{d.contact.academies.title}</h2>
@@ -187,29 +187,29 @@ const wa = CONTACT.whatsapp ? `https://wa.me/${CONTACT.whatsapp}?text=${encodeUR
 </Base>
 
 <style>
-  .ah { position: relative; overflow: hidden; padding: clamp(40px, 6vw, 88px) 0 clamp(64px, 8vw, 104px); background: radial-gradient(1000px 600px at 90% 0%, rgba(91, 45, 158, 0.3), transparent 60%), var(--ink); }
+  .ah { position: relative; overflow: hidden; padding: clamp(40px, 6vw, 88px) 0 clamp(64px, 8vw, 104px); background: var(--ink); }
   .ah__grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 5vw, 64px); align-items: center; position: relative; }
   .ah h1 { font-size: clamp(38px, 5.2vw, 68px); max-width: 14ch; }
-  .ah__media { margin: 0; border-radius: 26px; overflow: hidden; aspect-ratio: 1; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--line); }
+  .ah__media { margin: 0; border-radius: 12px; overflow: hidden; aspect-ratio: 1; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--line); }
   .ah__media img { width: 100%; height: 100%; object-fit: cover; }
 
   .pb { display: grid; grid-template-columns: repeat(4, 1fr) 1.1fr; gap: 14px; align-items: stretch; }
-  .pb__card { background: var(--paper-2); border-radius: 18px; padding: 22px; }
+  .pb__card { background: var(--paper-2); border-radius: 10px; padding: 22px; }
   .pb__ic { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--ink); color: var(--lime); margin-bottom: 16px; }
   .pb__ic svg { width: 24px; height: 24px; }
   .pb__card h3 { font-size: 18px; }
   .pb__card p { margin: 4px 0 0; color: var(--paper-muted); font-size: 15px; }
-  .pb__q { background: var(--violet); color: #fff; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; justify-content: center; }
+  .pb__q { background: var(--violet); color: #fff; border-radius: 10px; padding: 22px; display: flex; flex-direction: column; justify-content: center; }
   .pb__q span { font-family: var(--display); font-weight: 800; font-size: 72px; line-height: 1; }
   .pb__q p { margin: 8px 0 0; font-weight: 700; font-size: 18px; }
   .pb__pts { list-style: none; padding: 0; margin: 34px 0 0; display: grid; gap: 10px; font-size: 18px; }
   .pb__pts strong { color: var(--paper-text); }
   .pb__pts li { color: var(--paper-muted); }
 
-  .of__n { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 30px; color: var(--lime); }
-  .of h3 { margin-top: 12px; font-size: 24px; font-style: italic; }
+  .of__n { font-family: var(--display); font-size: 34px; color: var(--violet); }
+  .of h3 { margin-top: 12px; font-size: 28px; }
 
-  .cmp { background: var(--paper-2); border-radius: 22px; overflow: hidden; }
+  .cmp { background: var(--paper-2); border-radius: 10px; overflow: hidden; }
   .cmp__row { display: grid; grid-template-columns: 0.6fr 1fr 1fr; gap: 16px; padding: 18px 24px; border-top: 1px solid rgba(16, 36, 31, 0.08); align-items: start; }
   .cmp__headrow { border-top: 0; padding-top: 24px; }
   .cmp__h { border-radius: 14px; padding: 14px 18px; display: flex; flex-direction: column; }
@@ -222,16 +222,16 @@ const wa = CONTACT.whatsapp ? `https://wa.me/${CONTACT.whatsapp}?text=${encodeUR
   .cmp__row > span[role='cell'] { color: var(--paper-muted); }
 
   .cs { list-style: none; margin: 0 0 40px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .cs li { display: grid; grid-template-columns: auto 1fr; gap: 16px; background: var(--ink-3); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+  .cs li { display: grid; grid-template-columns: auto 1fr; gap: 16px; background: var(--ink-3); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
   .cs li > span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--lime); color: var(--ink); font-weight: 800; font-family: var(--display); }
   .cs h3 { font-size: 20px; }
   .cs p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
   .shots { display: grid; gap: 22px; }
-  .shots figure { margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--line-strong); background: #0b1d19; }
+  .shots figure { margin: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-strong); background: #0b1d19; }
   .shots figcaption { padding: 12px 16px; font-size: 14px; font-weight: 600; color: var(--muted); border-top: 1px solid var(--line); }
 
   .ms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .ms__lvl { background: var(--paper-2); border-radius: 18px; padding: 24px; position: relative; }
+  .ms__lvl { background: var(--paper-2); border-radius: 10px; padding: 24px; position: relative; }
   .ms__lvl.is-now { background: var(--ink); color: var(--text); }
   .ms__lvl.is-now p { color: #c9d6d1; }
   .ms__k { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 56px; line-height: 1; color: var(--violet); }
@@ -240,7 +240,7 @@ const wa = CONTACT.whatsapp ? `https://wa.me/${CONTACT.whatsapp}?text=${encodeUR
   .ms__lvl.is-now .ms__tag { color: var(--lime) !important; }
   .ms__lvl h3 { font-size: 21px; }
   .ms__lvl p { margin: 6px 0 0; color: var(--paper-muted); }
-  .ms__machine { margin-top: 16px; border: 1.5px dashed rgba(91, 45, 158, 0.45); border-radius: 18px; padding: 24px; }
+  .ms__machine { margin-top: 16px; border: 1px dashed rgba(91, 45, 158, 0.45); border-radius: 10px; padding: 24px; }
   .ms__machine h3 { font-size: 21px; margin-top: 10px; }
   .ms__machine p { margin: 6px 0 0; color: var(--paper-muted); max-width: 70ch; }
   .ms__tag2 { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--violet); color: #fff; }
@@ -248,14 +248,14 @@ const wa = CONTACT.whatsapp ? `https://wa.me/${CONTACT.whatsapp}?text=${encodeUR
   .pf { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
   .pf__link { margin-top: 28px; }
   .pf__stack { display: grid; gap: 10px; }
-  .pf__layer { border-radius: 18px; padding: 22px 24px; background: var(--ink-2); border: 1px solid var(--line); font-family: var(--display); font-weight: 700; font-size: 20px; }
-  .pf__layer--top { background: linear-gradient(120deg, var(--violet), #3c1d6d); border: 0; }
+  .pf__layer { border-radius: 10px; padding: 22px 24px; background: var(--ink-2); border: 1px solid var(--line); font-family: var(--display); font-size: 26px; }
+  .pf__layer--top { background: var(--violet); border: 0; color: #fff; }
   .pf__layer span { display: block; font-family: var(--body); font-weight: 500; font-size: 14px; color: #e3d8fa; margin-top: 4px; }
   .pf__layer ul { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .pf__layer li { font-family: var(--body); font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--muted); }
   .sr-list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-  .ct { background: radial-gradient(800px 400px at 50% 0%, rgba(182, 210, 42, 0.12), transparent 70%), var(--ink); text-align: center; }
+  .ct { background: var(--ink); text-align: center; }
   .ct__in { display: flex; flex-direction: column; align-items: center; }
   .ct h2 { max-width: 20ch; }
   .ct .lead { margin-inline: auto; }

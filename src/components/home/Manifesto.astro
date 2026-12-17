@@ -1,0 +1,55 @@
+---
+// A short centred statement under the hero, then the three facts (they count up the first time they show).
+import type { Dict } from '../../i18n/es';
+
+interface Props { d: Dict }
+const { d } = Astro.props;
+---
+<section class="section section--paper mani">
+  <div class="wrap">
+    <p class="mani__text reveal">{d.ways.lead}</p>
+    <ul class="mani__facts reveal">
+      {d.hero.facts.map((f) => (
+        <li><strong data-count>{f.value}</strong><span>{f.label}</span></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .mani__text { margin: 0 auto; max-width: 30ch; text-align: center; font-family: var(--display); font-size: clamp(28px, 3.4vw, 44px); line-height: 1.2; }
+  .mani__facts { list-style: none; margin: clamp(56px, 7vw, 88px) auto 0; padding: 0; max-width: 900px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  .mani__facts li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 28px 12px 0; text-align: center; }
+  .mani__facts li + li { border-left: 1px solid var(--line); }
+  .mani__facts strong { font-family: var(--display); font-weight: 400; font-size: clamp(40px, 4.4vw, 56px); line-height: 1; }
+  .mani__facts span { color: var(--muted); font-size: 14px; }
+  @media (max-width: 640px) {
+    .mani__facts { grid-template-columns: 1fr; }
+    .mani__facts li + li { border-left: 0; border-top: 1px solid var(--line); padding-bottom: 4px; }
+    .mani__facts li { padding: 22px 0; }
+  }
+</style>
+
+<script>
+  // Counts the numeric facts up from zero (e.g. 0 → 50 min) the first time they scroll into view.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+    const m = (el.textContent ?? '').match(/^(\d+)(.*)$/);
+    if (!m || reduce) return;
+    const target = Number(m[1]);
+    const rest = m[2];
+    el.textContent = `0${rest}`;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / 1400);
+        el.textContent = `${Math.round(target * (1 - Math.pow(1 - k, 3)))}${rest}`;
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+    io.observe(el);
+  });
+</script>
