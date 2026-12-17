@@ -50,6 +50,13 @@ export const en: Dict = {
       { value: '10', label: 'balls counted in every challenge' },
     ],
   },
+  reel: {
+    title: 'Come for the workout. Stay for the game.',
+    cta: 'Sign up',
+    note: 'Illustrative video',
+    pause: 'Pause video',
+    play: 'Play video',
+  },
   timeline: {
     play: 'Play the class',
     pause: 'Pause',

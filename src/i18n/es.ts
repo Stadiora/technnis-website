@@ -48,6 +48,13 @@ export const es = {
       { value: '10', label: 'pelotas medidas en cada reto' },
     ],
   },
+  reel: {
+    title: 'Ven por el ejercicio. Quédate por el juego.',
+    cta: 'Regístrate',
+    note: 'Video ilustrativo',
+    pause: 'Pausar video',
+    play: 'Reproducir video',
+  },
   timeline: {
     play: 'Reproduce la clase',
     pause: 'Pausa',
