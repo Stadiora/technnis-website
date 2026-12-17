@@ -38,15 +38,26 @@ const short = (b: (typeof timed)[number]) => (b.kind === 'challenge' ? 'x/10' : 
 
     <div class="tl reveal" data-tl>
       <div class="tl__top">
-        <strong>{d.timeline.total}</strong>
-        <span>{d.timeline.hint}</span>
+        <button type="button" class="tl__play" data-play data-l-play={d.timeline.play} data-l-pause={d.timeline.pause} data-l-replay={d.timeline.replay} hidden>
+          <span class="tl__icon" aria-hidden="true"></span><span data-play-label>{d.timeline.play}</span>
+        </button>
+        <div class="tl__now">
+          <strong>{d.timeline.total}</strong>
+          <span class="tl__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="tl__song" data-song data-l-song={d.timeline.song}></span>
+        </div>
+        <span class="tl__hint">{d.timeline.hint}</span>
       </div>
       <div class="tl__bar" role="group" aria-label={d.timeline.total}>
+        <span class="tl__head" aria-hidden="true"></span>
         {timed.map((b, i) => (
           <button
             type="button"
             class={`tl__seg k-${b.kind}`}
             style={`flex-grow:${b.min}`}
+            data-start={b.start}
+            data-min={b.min}
+            data-n={b.n ?? ''}
             aria-pressed={i === 5 ? 'true' : 'false'}
             data-title={b.kind === 'drill' ? `${T.drill.title} · ${b.n}` : T[b.kind].title}
             data-text={T[b.kind].text}
@@ -83,15 +94,35 @@ const short = (b: (typeof timed)[number]) => (b.kind === 'challenge' ? 'x/10' : 
 
 <style>
   .tl { background: var(--ink-2); border: 1px solid var(--line); border-radius: 22px; padding: clamp(18px, 3vw, 30px); }
-  .tl__top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; }
-  .tl__top strong { font-family: var(--display); font-size: 24px; font-style: italic; }
-  .tl__top span { font-size: 13px; color: var(--muted); }
-  .tl__bar { display: flex; gap: 5px; }
+  .tl__top { display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap; margin-bottom: 18px; }
+  .tl__now { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+  .tl__now strong { font-family: var(--display); font-size: 24px; font-style: italic; }
+  .tl__hint { font-size: 13px; color: var(--muted); }
+  .tl__play { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 20px 0 8px; border-radius: 999px; border: 0; background: var(--lime); color: var(--ink); font: 700 15px var(--body); cursor: pointer; box-shadow: 0 10px 30px -10px rgba(182, 210, 42, 0.7); transition: transform 0.2s var(--ease); }
+  .tl__play:hover { transform: translateY(-2px); }
+  .tl__icon { width: 32px; height: 32px; border-radius: 50%; background: var(--ink); position: relative; }
+  .tl__icon::before { content: ''; position: absolute; left: 12px; top: 10px; border-left: 11px solid var(--lime); border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+  .is-playing .tl__icon::before { left: 11px; top: 10px; width: 3px; height: 12px; border: 0; background: var(--lime); box-shadow: 7px 0 0 var(--lime); }
+  /* Equalizer bars and the song number show only while the class plays. */
+  .tl__eq { display: none; align-items: flex-end; gap: 3px; height: 20px; }
+  .tl__eq i { width: 4px; height: 100%; background: var(--lime); border-radius: 2px; transform-origin: bottom; animation: eq 0.9s ease-in-out infinite; }
+  .tl__eq i:nth-child(2) { animation-delay: -0.3s; }
+  .tl__eq i:nth-child(3) { animation-delay: -0.6s; }
+  .tl__eq i:nth-child(4) { animation-delay: -0.15s; animation-duration: 0.7s; }
+  @keyframes eq { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+  .is-playing .tl__eq { display: inline-flex; }
+  .tl__song { font-size: 13px; font-weight: 700; color: var(--lime); letter-spacing: 0.04em; }
+  .tl__bar { display: flex; gap: 5px; position: relative; }
+  .tl__head { position: absolute; top: -8px; bottom: -8px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #fff; box-shadow: 0 0 14px rgba(255, 255, 255, 0.8); z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+  .is-playing .tl__head, .is-paused .tl__head { opacity: 1; }
+  .tl__seg { position: relative; overflow: hidden; }
+  .tl__seg::before { content: ''; position: absolute; inset: 0; width: calc(var(--p, 0) * 100%); background: rgba(255, 255, 255, 0.16); pointer-events: none; }
   .tl__seg { flex-basis: 0; min-width: 0; height: 74px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--ink-3); cursor: pointer; text-align: left; padding: 9px 10px; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s var(--ease), border-color 0.2s, background 0.2s; }
   .tl__seg:hover { transform: translateY(-2px); border-color: var(--lime); }
   .tl__seg[aria-pressed='true'] { outline: 2px solid var(--lime); outline-offset: 2px; }
   .tl__lbl { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tl__min { font-size: 12px; color: var(--muted); }
+  .tl__lbl, .tl__min { position: relative; }
   .k-warm, .k-cool { background: #2b4a43; }
   .k-challenge { background: #3b4d10; border-color: rgba(182, 210, 42, 0.5); }
   .k-challenge .tl__lbl { color: var(--lime); }
@@ -121,19 +152,89 @@ const short = (b: (typeof timed)[number]) => (b.kind === 'challenge' ? 'x/10' : 
 </style>
 
 <script>
-  // Shows the tapped block's title, time and description under the bar.
+  // Tap a block to read it, or press play: a playhead runs through the 50 minutes
+  // (about half a second per minute), selecting each block as it reaches it. Tapping a block pauses.
+  const MS_PER_MIN = 480;
   document.querySelectorAll<HTMLElement>('[data-tl]').forEach((tl) => {
-    const segs = tl.querySelectorAll<HTMLButtonElement>('.tl__seg');
+    const segs = [...tl.querySelectorAll<HTMLButtonElement>('.tl__seg')];
     const time = tl.querySelector('[data-time-out]')!;
     const title = tl.querySelector('[data-title-out]')!;
     const text = tl.querySelector('[data-text-out]')!;
-    segs.forEach((s) =>
+    const play = tl.querySelector<HTMLButtonElement>('[data-play]')!;
+    const playLabel = tl.querySelector('[data-play-label]')!;
+    const song = tl.querySelector<HTMLElement>('[data-song]')!;
+    const head = tl.querySelector<HTMLElement>('.tl__head')!;
+    const total = segs.reduce((n, s) => n + Number(s.dataset.min), 0);
+    let current = -1;
+    let minute = 0;
+    let raf = 0;
+    let last = 0;
+
+    const show = (i: number) => {
+      if (i === current) return;
+      current = i;
+      const s = segs[i];
+      segs.forEach((o) => o.setAttribute('aria-pressed', String(o === s)));
+      time.textContent = s.dataset.time ?? '';
+      title.textContent = s.dataset.title ?? '';
+      text.textContent = s.dataset.text ?? '';
+      song.textContent = s.dataset.n ? `${song.dataset.lSong} ${s.dataset.n}` : '';
+    };
+    const label = (state: 'play' | 'pause' | 'replay') => {
+      playLabel.textContent = play.dataset[`l${state[0].toUpperCase()}${state.slice(1)}`] ?? '';
+    };
+    // Moves the playhead to `minute` and fills the blocks already played.
+    const paint = () => {
+      let i = segs.findIndex((s) => minute < Number(s.dataset.start) + Number(s.dataset.min));
+      if (i < 0) i = segs.length - 1;
+      segs.forEach((s) => {
+        const p = (minute - Number(s.dataset.start)) / Number(s.dataset.min);
+        s.style.setProperty('--p', String(Math.max(0, Math.min(1, p))));
+      });
+      const s = segs[i];
+      const frac = Math.min(1, (minute - Number(s.dataset.start)) / Number(s.dataset.min));
+      head.style.left = `${s.offsetLeft + frac * s.offsetWidth}px`;
+      show(i);
+    };
+    const stop = (state: 'pause' | 'end') => {
+      cancelAnimationFrame(raf);
+      tl.classList.remove('is-playing');
+      tl.classList.toggle('is-paused', state === 'pause');
+      label(state === 'end' ? 'replay' : 'play');
+    };
+    const tick = (now: number) => {
+      minute += (now - last) / MS_PER_MIN;
+      last = now;
+      if (minute >= total) {
+        minute = total;
+        paint();
+        stop('end');
+        return;
+      }
+      paint();
+      raf = requestAnimationFrame(tick);
+    };
+
+    play.hidden = false;
+    play.addEventListener('click', () => {
+      if (tl.classList.contains('is-playing')) return stop('pause');
+      if (minute >= total) minute = 0;
+      tl.classList.add('is-playing');
+      tl.classList.remove('is-paused');
+      label('pause');
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    });
+    segs.forEach((s, i) =>
       s.addEventListener('click', () => {
-        segs.forEach((o) => o.setAttribute('aria-pressed', String(o === s)));
-        time.textContent = s.dataset.time ?? '';
-        title.textContent = s.dataset.title ?? '';
-        text.textContent = s.dataset.text ?? '';
+        if (tl.classList.contains('is-playing')) stop('pause');
+        minute = Number(s.dataset.start);
+        segs.forEach((o) => o.style.setProperty('--p', '0'));
+        tl.classList.remove('is-paused');
+        current = -1;
+        show(i);
       }),
     );
+    window.addEventListener('resize', () => tl.classList.contains('is-paused') && paint());
   });
 </script>

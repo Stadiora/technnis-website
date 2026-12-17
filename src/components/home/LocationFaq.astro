@@ -1,10 +1,13 @@
 ---
 // Location card (address and Google Maps link) next to the FAQ accordion.
+// The FAQ shows the first SHOWN questions; a "More questions" row expands the rest (all show without JavaScript).
 import type { Dict } from '../../i18n/es';
 import { ADDRESS } from '../../site.config';
 
 interface Props { d: Dict }
 const { d } = Astro.props;
+const SHOWN = 4;
+const hiddenCount = Math.max(0, d.faq.items.length - SHOWN);
 ---
 <section class="section section--paper lf">
   <div class="wrap lf__grid">
@@ -32,13 +35,18 @@ const { d } = Astro.props;
     <div id="preguntas" class="reveal">
       <p class="eyebrow">{d.faq.eyebrow}</p>
       <h2>{d.faq.title}</h2>
-      <div class="faq">
-        {d.faq.items.map((f) => (
-          <details>
+      <div class="faq" data-faq>
+        {d.faq.items.map((f, i) => (
+          <details class={i >= SHOWN ? 'faq__more' : undefined}>
             <summary>{f.q}</summary>
             <p>{f.a}{f.cta && <> <a href="#registro">{f.cta}</a></>}</p>
           </details>
         ))}
+        {hiddenCount > 0 && (
+          <button type="button" class="faq__toggle" aria-expanded="false" data-more={`${d.faq.more} (+${hiddenCount})`} data-less={d.faq.less} hidden>
+            <span>{`${d.faq.more} (+${hiddenCount})`}</span>
+          </button>
+        )}
       </div>
     </div>
   </div>
@@ -61,5 +69,30 @@ const { d } = Astro.props;
   .faq summary:hover { color: var(--violet); }
   .faq details p { margin: 0 0 20px; color: var(--paper-muted); max-width: 60ch; }
   .faq details p a { color: var(--violet); font-weight: 600; }
+  .faq.is-collapsed .faq__more { display: none; }
+  .faq__more { animation: faq-in 0.45s var(--ease) both; }
+  @keyframes faq-in { from { opacity: 0; transform: translateY(-6px); } }
+  .faq__toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; border: 0; border-bottom: 1px solid rgba(16, 36, 31, 0.15); background: none; color: var(--violet); font: 700 17px var(--body); cursor: pointer; text-align: left; }
+  .faq__toggle::after { content: '+'; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--violet); color: #fff; font-size: 20px; line-height: 1; transition: transform 0.3s var(--ease); }
+  .faq__toggle[aria-expanded='true']::after { transform: rotate(45deg); }
+  .faq__toggle:hover span { text-decoration: underline; text-underline-offset: 4px; }
   @media (max-width: 860px) { .lf__grid { grid-template-columns: 1fr; } }
 </style>
+
+<script>
+  // Collapses the FAQ to its first questions and lets the toggle row show or hide the rest.
+  document.querySelectorAll<HTMLElement>('[data-faq]').forEach((faq) => {
+    const btn = faq.querySelector<HTMLButtonElement>('.faq__toggle');
+    if (!btn) return;
+    const label = btn.querySelector('span')!;
+    faq.classList.add('is-collapsed');
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      const open = faq.classList.toggle('is-collapsed') === false;
+      btn.setAttribute('aria-expanded', String(open));
+      label.textContent = (open ? btn.dataset.less : btn.dataset.more) ?? '';
+      // On open, move focus to the first newly shown question.
+      if (open) faq.querySelector<HTMLElement>('.faq__more summary')?.focus({ preventScroll: true });
+    });
+  });
+</script>

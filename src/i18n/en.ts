@@ -34,6 +34,7 @@ export const en: Dict = {
     home: 'TEchNNIS home',
   },
   hero: {
+    marquee: ['Clinics set to music', 'Open play', 'Private lessons', 'Indoors all year', 'Levels P1–P5', 'Olivar de los Padres', 'Opening March 2027'],
     eyebrow: 'Indoor tennis studio · Olivar de los Padres',
     title: 'Train. Have fun. Learn tennis.',
     lead: 'Just show up and play: no club, no partner and no weather to worry about. For adults and kids at every level.',
@@ -50,6 +51,10 @@ export const en: Dict = {
     ],
   },
   timeline: {
+    play: 'Play the class',
+    pause: 'Pause',
+    replay: 'Play again',
+    song: 'Song',
     eyebrow: 'The class',
     title: '50 minutes, one song per drill.',
     lead: 'Every class follows the same structure, so you know what you came for and you notice your progress. Your coach adapts the drills, timing and order to the group.',
@@ -93,6 +98,21 @@ export const en: Dict = {
     ],
   },
   wall: {
+    game: {
+      title: 'Your turn: 10 balls to Recto',
+      hint: 'Tap the wall to hit. Aim for the Recto zones.',
+      balls: 'Balls',
+      hits: 'In Recto',
+      net: 'Into the net',
+      again: 'Play again',
+      hitWord: 'In!',
+      missWord: 'Out',
+      netWord: 'Net',
+      resP2: '{n} of 10 in Recto. You beat the P2 goal: level up.',
+      resP1: '{n} of 10 in Recto. You beat the P1 goal. Next up: 5 of 10.',
+      resNo: '{n} of 10 in Recto. The P1 goal is 3 of 10. Go again!',
+      zonesLabel: 'Get to know each zone',
+    },
     eyebrow: 'The wall',
     title: 'Every shot has a destination.',
     lead: 'The bay is as wide as a real court. The wall marks the zones each drill aims for, so you know exactly how well you are doing.',
@@ -216,6 +236,8 @@ export const en: Dict = {
     mapAlt: 'Map: Av. Toluca 1086, Olivar de los Padres',
   },
   faq: {
+    more: 'More questions',
+    less: 'Fewer questions',
     eyebrow: 'FAQ',
     title: 'What people ask us most.',
     items: [

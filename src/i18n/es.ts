@@ -32,6 +32,7 @@ export const es = {
     home: 'Inicio de TEchNNIS',
   },
   hero: {
+    marquee: ['Clínicas con música', 'Open play', 'Privadas', 'Bajo techo todo el año', 'Niveles P1–P5', 'Olivar de los Padres', 'Abrimos en marzo 2027'],
     eyebrow: 'Estudio de tenis bajo techo · Olivar de los Padres',
     title: 'Entrena. Diviértete. Aprende tenis.',
     lead: 'Llegas y entrenas: sin club, sin pareja y sin depender del clima. Para adultos y niños de todos los niveles.',
@@ -48,6 +49,10 @@ export const es = {
     ],
   },
   timeline: {
+    play: 'Reproduce la clase',
+    pause: 'Pausa',
+    replay: 'Otra vez',
+    song: 'Canción',
     eyebrow: 'La clase',
     title: '50 minutos, una canción por drill.',
     lead: 'Cada clase sigue la misma estructura, así sabes a qué vienes y notas tu avance. Tu coach ajusta los drills, la duración y el orden según el grupo.',
@@ -91,6 +96,21 @@ export const es = {
     ],
   },
   wall: {
+    game: {
+      title: 'Tu turno: 10 pelotas a Recto',
+      hint: 'Toca la pared para pegarle. Apunta a las zonas Recto.',
+      balls: 'Pelotas',
+      hits: 'En Recto',
+      net: 'A la red',
+      again: 'Otra vez',
+      hitWord: '¡Adentro!',
+      missWord: 'Fuera',
+      netWord: 'Red',
+      resP2: '{n} de 10 en Recto. Superaste la meta P2: nivel arriba.',
+      resP1: '{n} de 10 en Recto. Superaste la meta P1. La siguiente es 5 de 10.',
+      resNo: '{n} de 10 en Recto. La meta P1 es 3 de 10. ¡Otra vez!',
+      zonesLabel: 'Conoce cada zona',
+    },
     eyebrow: 'La pared',
     title: 'Cada golpe tiene un destino.',
     lead: 'La bahía tiene el ancho real de una cancha. La pared marca las zonas a las que apunta cada drill, así sabes exactamente qué tan bien vas.',
@@ -214,6 +234,8 @@ export const es = {
     mapAlt: 'Mapa: Av. Toluca 1086, Olivar de los Padres',
   },
   faq: {
+    more: 'Más preguntas',
+    less: 'Menos preguntas',
     eyebrow: 'Preguntas frecuentes',
     title: 'Lo que más nos preguntan.',
     items: [

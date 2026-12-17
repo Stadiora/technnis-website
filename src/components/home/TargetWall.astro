@@ -1,10 +1,12 @@
 ---
-// "The wall": an SVG of the target wall whose zones explain themselves on tap, plus the goal per level.
+// "The wall": a playable target wall. Tap it to hit 10 balls at the Recto zones and see which level goal you beat;
+// the zone chips below explain each zone.
 import type { Dict } from '../../i18n/es';
 
 interface Props { d: Dict }
 const { d } = Astro.props;
 const Z = d.wall.zones;
+const G = d.wall.game;
 type ZoneKey = keyof typeof Z;
 // Zone rectangles in a 1000 x 520 viewBox (left to right, as seen from the court).
 const zones: { key: ZoneKey; x: number; y: number; w: number; h: number }[] = [
@@ -23,9 +25,9 @@ const zones: { key: ZoneKey; x: number; y: number; w: number; h: number }[] = [
       <h2>{d.wall.title}</h2>
       <p class="lead">{d.wall.lead}</p>
     </div>
-    <div class="wall reveal" data-wall data-zones={JSON.stringify(Z)}>
+    <div class="wall reveal" data-wall data-zones={JSON.stringify(Z)} data-game={JSON.stringify(G)}>
       <div class="wall__art">
-        <svg viewBox="0 0 1000 520" role="group" aria-label={d.wall.hint}>
+        <svg viewBox="0 0 1000 520" role="group" aria-label={G.hint} data-court>
           <defs>
             <linearGradient id="wallbg" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stop-color="#1b5a40" /><stop offset="1" stop-color="#12402e" />
@@ -33,7 +35,7 @@ const zones: { key: ZoneKey; x: number; y: number; w: number; h: number }[] = [
           </defs>
           <rect x="0" y="0" width="1000" height="520" rx="22" fill="url(#wallbg)" />
           {zones.map((z) => (
-            <g class="zone" data-zone={z.key} tabindex="0" role="button" aria-pressed={z.key === 'straight' ? 'true' : 'false'} aria-label={Z[z.key].name}>
+            <g class="zone" data-zone={z.key} data-sel={z.key === 'straight' ? 'true' : 'false'} tabindex="0" role="button" aria-label={`${G.title}: ${Z[z.key].name}`}>
               <rect x={z.x} y={z.y} width={z.w} height={z.h} rx="6" />
               {z.key === 'machines' ? (
                 <g class="zone__mach">
@@ -53,18 +55,40 @@ const zones: { key: ZoneKey; x: number; y: number; w: number; h: number }[] = [
           <rect x="20" y="430" width="960" height="6" rx="3" fill="#f3f1ec" />
           <path d="M20 436 H980 V490 H20 Z" fill="url(#net)" opacity="0.35" />
           <pattern id="net" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0 L10 10 M10 0 L0 10" stroke="#f3f1ec" stroke-width="0.8" /></pattern>
+          <g data-marks></g>
+          <g data-fly></g>
         </svg>
         <div class="wall__sides" aria-hidden="true"><span>{d.wall.backhand}</span><span>{d.wall.forehand}</span></div>
       </div>
       <div class="wall__info">
-        <p class="wall__hint">{d.wall.hint}</p>
-        <div class="wall__card" aria-live="polite">
-          <h3 data-zname>{Z.straight.name}</h3>
-          <p data-ztext>{Z.straight.text}</p>
+        <div class="game">
+          <h3>{G.title}</h3>
+          <p class="game__hint">{G.hint}</p>
+          <ul class="game__hud">
+            <li><strong data-balls>0/10</strong><span>{G.balls}</span></li>
+            <li class="is-hit"><strong data-hits>0</strong><span>{G.hits}</span></li>
+            <li><strong data-nets>0</strong><span>{G.net}</span></li>
+          </ul>
+          <div aria-live="polite">
+            <div class="game__end" data-end hidden>
+              <p data-result></p>
+              <button type="button" class="btn btn--lime" data-again>{G.again}</button>
+            </div>
+          </div>
+          <div class="game__goal">
+            <span>{d.wall.goalLabel}</span>
+            {d.wall.goals.map((g) => <span><strong>{g.level}</strong> {g.value}</span>)}
+          </div>
         </div>
-        <div class="wall__goal">
-          <p>{d.wall.goalLabel}</p>
-          <ul>{d.wall.goals.map((g) => <li><strong>{g.level}</strong><span>{g.value}</span></li>)}</ul>
+        <p class="wall__hint">{G.zonesLabel}</p>
+        <div class="chips" role="group" aria-label={G.zonesLabel}>
+          {(Object.keys(Z) as ZoneKey[]).map((k) => (
+            <button type="button" class="chip" data-chip={k} aria-pressed={k === 'straight' ? 'true' : 'false'}>{Z[k].name}</button>
+          ))}
+        </div>
+        <div class="wall__card" aria-live="polite">
+          <h4 data-zname>{Z.straight.name}</h4>
+          <p data-ztext>{Z.straight.text}</p>
         </div>
       </div>
     </div>
@@ -72,53 +96,204 @@ const zones: { key: ZoneKey; x: number; y: number; w: number; h: number }[] = [
 </section>
 
 <style>
-  .wall { display: grid; grid-template-columns: 1.45fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: center; }
-  .wall__art svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 30px 40px rgba(16, 36, 31, 0.25)); }
-  .zone { cursor: pointer; outline: none; }
+  .wall { display: grid; grid-template-columns: 1.45fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: start; }
+  .wall__art svg { width: 100%; height: auto; display: block; overflow: visible; cursor: crosshair; touch-action: manipulation; filter: drop-shadow(0 30px 40px rgba(16, 36, 31, 0.25)); }
+  .wall.is-done .wall__art svg { cursor: default; }
+  .zone { outline: none; }
   .zone > rect { fill: rgba(255, 255, 255, 0.02); stroke: #e6d94a; stroke-width: 2.5; stroke-dasharray: 9 7; transition: fill 0.25s, stroke 0.25s; }
   .zone:hover > rect, .zone:focus-visible > rect { fill: rgba(230, 217, 74, 0.12); }
-  .zone[aria-pressed='true'] > rect { fill: rgba(182, 210, 42, 0.28); stroke: #d9f05a; stroke-dasharray: none; }
-  .zone:focus-visible > rect { stroke: #fff; }
+  .zone[data-sel='true'] > rect { fill: rgba(182, 210, 42, 0.22); stroke: #d9f05a; stroke-dasharray: none; }
+  .zone:focus-visible > rect { stroke: #fff; stroke-width: 4; }
+  .zone.is-flash > rect { animation: flash 0.6s ease-out; }
+  @keyframes flash { 0% { fill: rgba(217, 240, 90, 0.75); } 100% { fill: rgba(182, 210, 42, 0.22); } }
   .zone__target circle { fill: none; stroke: #e6d94a; stroke-width: 4; }
   .zone__target circle + circle { fill: #e6d94a; }
   .zone__mach rect { fill: #0d1714; stroke: #2c3a35; stroke-width: 2; }
   .zone__mach circle { fill: var(--lime); }
-  .zone text { fill: #fff; font: 700 21px var(--body); pointer-events: none; }
+  .zone text, .zone g { pointer-events: none; }
+  .zone text { fill: #fff; font: 700 21px var(--body); }
+  .wall :global(.mark) { stroke: #0d221e; stroke-width: 2; }
+  .wall :global(.ripple) { fill: none; stroke: #fff; stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: ripple 0.6s ease-out forwards; }
+  @keyframes ripple { from { transform: scale(0.3); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+  .wall :global(.pop) { font: italic 800 30px var(--display); fill: #fff; paint-order: stroke; stroke: #0d221e; stroke-width: 6px; animation: pop 1s var(--ease) forwards; }
+  .wall :global(.pop.is-hit) { fill: var(--lime); }
+  @keyframes pop { 0% { opacity: 0; transform: translateY(10px); } 20% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px); } }
   .wall__sides { display: flex; justify-content: space-between; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--paper-muted); }
   .wall__sides span:last-child { color: var(--violet); }
-  .wall__hint { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--paper-muted); }
-  .wall__card { background: var(--ink); color: var(--text); border-radius: 18px; padding: 26px; min-height: 170px; }
-  .wall__card h3 { font-size: 26px; font-style: italic; color: var(--lime); }
-  .wall__card p { margin: 10px 0 0; color: #c9d6d1; }
-  .wall__goal { margin-top: 18px; padding: 20px 22px; background: var(--paper-2); border-radius: 18px; }
-  .wall__goal p { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--violet); }
-  .wall__goal ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 28px; }
-  .wall__goal li { display: flex; align-items: baseline; gap: 10px; }
-  .wall__goal strong { font-family: var(--display); font-style: italic; font-size: 26px; }
-  .wall__goal span { font-weight: 600; color: var(--paper-muted); }
+  .game { background: var(--ink); color: var(--text); border-radius: 20px; padding: 24px; box-shadow: 0 30px 60px -30px rgba(13, 34, 30, 0.6); }
+  .game h3 { font-size: 24px; font-style: italic; }
+  .game__hint { margin: 6px 0 18px; color: var(--muted); font-size: 15px; }
+  .game__hud { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .game__hud li { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; }
+  .game__hud strong { font: italic 800 30px/1.1 var(--display); }
+  .game__hud .is-hit strong { color: var(--lime); }
+  .game__hud span { font-size: 12px; color: var(--muted); }
+  .bump { animation: bump 0.4s var(--ease); }
+  @keyframes bump { 40% { transform: scale(1.35); } }
+  .game__hud strong { display: inline-block; transform-origin: left center; }
+  .game__end { margin-top: 16px; }
+  .game__end p { margin: 0 0 12px; font-weight: 600; }
+  .game__goal { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .game__goal span:first-child { color: var(--violet-soft); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  .game__goal strong { color: var(--text); }
+  .wall__hint { margin: 24px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--violet); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid rgba(16, 36, 31, 0.2); background: transparent; color: var(--paper-text); font: 600 14px var(--body); cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+  .chip:hover { border-color: var(--violet); }
+  .chip[aria-pressed='true'] { background: var(--paper-text); border-color: var(--paper-text); color: var(--lime); }
+  .wall__card { margin-top: 12px; background: var(--paper-2); border-radius: 16px; padding: 18px 20px; }
+  .wall__card h4 { margin: 0; font: italic 800 20px var(--display); }
+  .wall__card p { margin: 6px 0 0; color: var(--paper-muted); font-size: 15px; }
   @media (max-width: 900px) { .wall { grid-template-columns: 1fr; } }
 </style>
 
 <script>
-  // Selects a zone (all rectangles with the same key light up) and shows its description.
+  type Zone = { name: string; text: string };
+  type Game = { hitWord: string; missWord: string; netWord: string; resP2: string; resP1: string; resNo: string };
+  const NS = 'http://www.w3.org/2000/svg';
+  const BALLS = 10;
+  const NET_Y = 430;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Normal-distributed random number (Box-Muller), used to scatter each shot around the aim point.
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+  const el = (tag: string, attrs: Record<string, string | number>) => {
+    const n = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, String(v)));
+    return n;
+  };
+
   document.querySelectorAll<HTMLElement>('[data-wall]').forEach((wall) => {
-    const data = JSON.parse(wall.dataset.zones ?? '{}') as Record<string, { name: string; text: string }>;
-    const zones = wall.querySelectorAll<SVGGElement>('.zone');
+    const zonesData = JSON.parse(wall.dataset.zones ?? '{}') as Record<string, Zone>;
+    const game = JSON.parse(wall.dataset.game ?? '{}') as Game;
+    const svg = wall.querySelector<SVGSVGElement>('[data-court]')!;
+    const marks = svg.querySelector('[data-marks]')!;
+    const fly = svg.querySelector('[data-fly]')!;
+    const zones = [...svg.querySelectorAll<SVGGElement>('.zone')];
+    const chips = [...wall.querySelectorAll<HTMLButtonElement>('[data-chip]')];
+    const out = {
+      balls: wall.querySelector<HTMLElement>('[data-balls]')!,
+      hits: wall.querySelector<HTMLElement>('[data-hits]')!,
+      nets: wall.querySelector<HTMLElement>('[data-nets]')!,
+      end: wall.querySelector<HTMLElement>('[data-end]')!,
+      result: wall.querySelector<HTMLElement>('[data-result]')!,
+    };
+    let thrown = 0;
+    let landed = 0;
+    let hits = 0;
+    let nets = 0;
+
+    const bump = (n: HTMLElement, v: string) => {
+      n.textContent = v;
+      n.classList.remove('bump');
+      void n.offsetWidth;
+      n.classList.add('bump');
+    };
+    // The zone rectangle (if any) that contains a point in viewBox units.
+    const zoneAt = (x: number, y: number) =>
+      zones.find((z) => {
+        const r = z.querySelector('rect')!;
+        const rx = Number(r.getAttribute('x'));
+        const ry = Number(r.getAttribute('y'));
+        return x >= rx && x <= rx + Number(r.getAttribute('width')) && y >= ry && y <= ry + Number(r.getAttribute('height'));
+      });
+
+    const land = (x: number, y: number) => {
+      const z = y < NET_Y ? zoneAt(x, y) : undefined;
+      const hit = z?.dataset.zone === 'straight';
+      const net = y >= NET_Y;
+      landed++;
+      if (hit) hits++;
+      if (net) nets++;
+      marks.append(el('circle', { class: 'mark', cx: x, cy: y, r: 9, fill: hit ? '#b6d22a' : '#f3f1ec', opacity: hit ? 1 : 0.7 }));
+      const ripple = el('circle', { class: 'ripple', cx: x, cy: y, r: 14 });
+      const word = el('text', { class: `pop${hit ? ' is-hit' : ''}`, x, y: y - 22, 'text-anchor': 'middle' });
+      word.textContent = hit ? game.hitWord : net ? game.netWord : game.missWord;
+      fly.append(ripple, word);
+      setTimeout(() => { ripple.remove(); word.remove(); }, 1000);
+      if (hit && z) {
+        z.classList.remove('is-flash');
+        void z.getBoundingClientRect();
+        z.classList.add('is-flash');
+      }
+      bump(out.balls, `${landed}/${BALLS}`);
+      if (hit) bump(out.hits, String(hits));
+      if (net) bump(out.nets, String(nets));
+      if (landed === BALLS) {
+        const tpl = hits >= 5 ? game.resP2 : hits >= 3 ? game.resP1 : game.resNo;
+        out.result.textContent = tpl.replace('{n}', String(hits));
+        out.end.hidden = false;
+      }
+    };
+
+    // Throws one ball from the bottom of the wall towards (tx, ty), with some scatter, along an arc.
+    const throwAt = (tx: number, ty: number) => {
+      if (thrown >= BALLS) return;
+      thrown++;
+      if (thrown === BALLS) wall.classList.add('is-done');
+      const x = Math.max(4, Math.min(996, tx + gauss() * 68));
+      const y = Math.max(4, Math.min(505, ty + gauss() * 68));
+      if (reduce) return land(x, y);
+      const sx = 500 + gauss() * 60;
+      const sy = 560;
+      const ball = el('circle', { cx: sx, cy: sy, r: 24, fill: '#d6ee3c', stroke: '#0d221e', 'stroke-width': 2 });
+      fly.append(ball);
+      const t0 = performance.now();
+      const dur = 520;
+      const lift = 120 + Math.random() * 60;
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / dur);
+        const cx = sx + (x - sx) * k;
+        const cy = sy + (y - sy) * k - Math.sin(Math.PI * k) * lift;
+        ball.setAttribute('cx', String(cx));
+        ball.setAttribute('cy', String(cy));
+        ball.setAttribute('r', String(24 - 14 * k));
+        if (k < 1) requestAnimationFrame(step);
+        else {
+          ball.remove();
+          land(x, y);
+        }
+      };
+      requestAnimationFrame(step);
+    };
+
+    svg.addEventListener('click', (e) => {
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return;
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+      throwAt(p.x, p.y);
+    });
+    // Keyboard: Enter or Space on a focused zone throws at its centre.
+    zones.forEach((z) =>
+      z.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        const r = z.querySelector('rect')!.getBBox();
+        throwAt(r.x + r.width / 2, r.y + r.height / 2);
+      }),
+    );
+
+    wall.querySelector('[data-again]')!.addEventListener('click', () => {
+      thrown = landed = hits = nets = 0;
+      marks.replaceChildren();
+      wall.classList.remove('is-done');
+      out.end.hidden = true;
+      out.balls.textContent = `0/${BALLS}`;
+      out.hits.textContent = '0';
+      out.nets.textContent = '0';
+    });
+
+    // Zone chips: highlight every rectangle of that zone and show its description.
     const nameEl = wall.querySelector('[data-zname]')!;
     const textEl = wall.querySelector('[data-ztext]')!;
-    const pick = (key: string) => {
-      zones.forEach((z) => z.setAttribute('aria-pressed', String(z.dataset.zone === key)));
-      nameEl.textContent = data[key].name;
-      textEl.textContent = data[key].text;
-    };
-    zones.forEach((z) => {
-      z.addEventListener('click', () => pick(z.dataset.zone!));
-      z.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          pick(z.dataset.zone!);
-        }
-      });
-    });
+    chips.forEach((c) =>
+      c.addEventListener('click', () => {
+        const key = c.dataset.chip!;
+        chips.forEach((o) => o.setAttribute('aria-pressed', String(o === c)));
+        zones.forEach((z) => z.dataset.sel = String(z.dataset.zone === key));
+        nameEl.textContent = zonesData[key].name;
+        textEl.textContent = zonesData[key].text;
+      }),
+    );
   });
 </script>
