@@ -31,11 +31,12 @@ The sign-up form stores nothing: it opens WhatsApp with a prefilled message to t
 
 ## Going public
 
-Publishing is off until you switch it on (see the comments in `.github/workflows/pages.yml`):
+Every push to `main` publishes the site with `.github/workflows/pages.yml`. One-time setup:
 
 1. Settings → Pages → Source: **GitHub Actions**.
-2. Settings → Secrets and variables → Actions → Variables: `PAGES_ENABLED` = `true`.
-3. Run the **pages** workflow. The site appears at `https://<owner>.github.io/<repo>/`.
+2. Run the **pages** workflow (Actions → pages → Run workflow). The site appears at `https://<owner>.github.io/<repo>/`.
+
+Until step 1 is done, the workflow fails at `configure-pages`.
 
 When you connect the domain: add it under Settings → Pages → Custom domain, add a `public/CNAME` file containing the
 domain, and set `INDEXABLE = true` in `src/site.config.ts`.
