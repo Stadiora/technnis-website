@@ -1,0 +1,26 @@
+---
+// Not-found page, bilingual so it works for either language.
+import '../styles/global.css';
+import { link } from '../i18n';
+---
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>TEchNNIS · Página no encontrada</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Saira:ital,wght@1,800&display=swap" />
+  </head>
+  <body>
+    <main class="wrap" style="min-height:100vh;display:grid;place-content:center;text-align:center">
+      <p class="eyebrow" style="justify-content:center">404</p>
+      <h1 style="max-width:none">Pelota fuera.</h1>
+      <p class="lead" style="margin-inline:auto">Esta página no existe. <span lang="en">This page doesn't exist.</span></p>
+      <div class="btn-row" style="justify-content:center">
+        <a class="btn btn--lime" href={link('home', 'es')}>Ir al inicio</a>
+        <a class="btn btn--ghost" href={link('home', 'en')} lang="en">Go home</a>
+      </div>
+    </main>
+  </body>
+</html>

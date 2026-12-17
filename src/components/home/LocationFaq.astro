@@ -1,0 +1,64 @@
+---
+// Location card (address and Google Maps link) next to the FAQ accordion.
+import type { Dict } from '../../i18n/es';
+import { ADDRESS } from '../../site.config';
+
+interface Props { d: Dict }
+const { d } = Astro.props;
+---
+<section class="section section--paper lf">
+  <div class="wrap lf__grid">
+    <div id="ubicacion" class="reveal">
+      <p class="eyebrow">{d.location.eyebrow}</p>
+      <h2>{d.location.title}</h2>
+      <div class="loc">
+        <svg class="loc__map" viewBox="0 0 400 260" role="img" aria-label={d.location.mapAlt}>
+          <rect width="400" height="260" rx="16" fill="#0d221e" />
+          <g stroke="#24463e" stroke-width="10" stroke-linecap="round" fill="none">
+            <path d="M-10 180 C 90 160, 160 120, 230 118 S 360 90, 420 60" />
+            <path d="M120 -10 L 170 270" />
+            <path d="M300 -10 L 260 270" />
+          </g>
+          <g stroke="#1a3a33" stroke-width="5" fill="none"><path d="M-10 60 L 420 200" /><path d="M40 270 L 380 -10" /></g>
+          <text x="236" y="104" fill="#a9bab4" font-size="12" font-family="Inter, sans-serif">Av. Toluca</text>
+          <circle cx="205" cy="124" r="26" fill="rgba(182,210,42,0.18)" />
+          <circle cx="205" cy="124" r="11" fill="#b6d22a" stroke="#0d221e" stroke-width="3" />
+        </svg>
+        <p class="loc__street">{d.location.street}</p>
+        <p class="loc__area">{d.location.area}</p>
+        <a class="btn btn--ghost" href={ADDRESS.mapsUrl} rel="noopener" target="_blank">{d.location.maps}</a>
+      </div>
+    </div>
+    <div id="preguntas" class="reveal">
+      <p class="eyebrow">{d.faq.eyebrow}</p>
+      <h2>{d.faq.title}</h2>
+      <div class="faq">
+        {d.faq.items.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lf { padding-top: 0; }
+  .lf__grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
+  .lf h2 { font-size: clamp(30px, 3.4vw, 42px); }
+  .loc { margin-top: 26px; }
+  .loc__map { width: 100%; height: auto; display: block; margin-bottom: 20px; }
+  .loc__street { margin: 0; font-weight: 700; font-size: 18px; }
+  .loc__area { margin: 2px 0 18px; color: var(--paper-muted); }
+  .faq { margin-top: 26px; border-top: 1px solid rgba(16, 36, 31, 0.15); }
+  .faq details { border-bottom: 1px solid rgba(16, 36, 31, 0.15); }
+  .faq summary { list-style: none; cursor: pointer; padding: 18px 40px 18px 0; font-weight: 600; position: relative; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: ''; position: absolute; right: 6px; top: 24px; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform 0.25s var(--ease); }
+  .faq details[open] summary::after { transform: rotate(-135deg); top: 28px; }
+  .faq summary:hover { color: var(--violet); }
+  .faq details p { margin: 0 0 20px; color: var(--paper-muted); max-width: 60ch; }
+  @media (max-width: 860px) { .lf__grid { grid-template-columns: 1fr; } }
+</style>

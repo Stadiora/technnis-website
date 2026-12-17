@@ -1,0 +1,59 @@
+---
+// Site footer: brand, address, page links, contact channels and the illustrative-images disclaimer.
+import { Image } from 'astro:assets';
+import logo from '../assets/img/logo.png';
+import { t, link, type Lang } from '../i18n';
+import { CONTACT, ADDRESS } from '../site.config';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const year = new Date().getFullYear();
+---
+<footer class="ftr">
+  <div class="wrap ftr__grid">
+    <div class="ftr__brand">
+      <Image src={logo} alt="TEchNNIS" width={200} densities={[1, 2]} />
+      <p>{d.footer.tagline}</p>
+      <p class="ftr__addr"><a href={ADDRESS.mapsUrl} rel="noopener" target="_blank">{d.footer.address}</a></p>
+    </div>
+    <div>
+      <h3>{d.footer.explore}</h3>
+      <ul>
+        <li><a href={link('home', lang, 'formas')}>{d.ways.eyebrow}</a></li>
+        <li><a href={link('home', lang, 'clase')}>{d.timeline.eyebrow}</a></li>
+        <li><a href={link('home', lang, 'preguntas')}>{d.faq.eyebrow}</a></li>
+        <li><a href={link('academies', lang)}>{d.nav.academies}</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>{d.footer.contact}</h3>
+      <ul>
+        {CONTACT.whatsapp && <li><a href={`https://wa.me/${CONTACT.whatsapp}`} rel="noopener" target="_blank">{d.footer.whatsapp}</a></li>}
+        {CONTACT.instagram && <li><a href={`https://instagram.com/${CONTACT.instagram}`} rel="noopener" target="_blank">Instagram @{CONTACT.instagram}</a></li>}
+        {CONTACT.email && <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>}
+      </ul>
+    </div>
+  </div>
+  <div class="wrap ftr__base">
+    <p>© {year} {d.footer.rights} {d.footer.disclaimer}</p>
+    <p>{d.footer.powered} <a href="https://stadioralabs.com" rel="noopener" target="_blank">Stadiora Labs</a></p>
+  </div>
+</footer>
+
+<style>
+  .ftr { border-top: 1px solid var(--line); padding: 64px 0 28px; background: #0a1b18; }
+  .ftr__grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 40px; }
+  .ftr__brand img { width: 180px; height: auto; margin-bottom: 14px; }
+  .ftr p { margin: 4px 0; color: var(--muted); font-size: 15px; }
+  .ftr h3 { font-family: var(--display); font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--lime); margin-bottom: 14px; }
+  .ftr ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .ftr a { color: var(--text); text-decoration: none; font-size: 15px; }
+  .ftr a:hover { color: var(--lime); }
+  .ftr__addr a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+  .ftr__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .ftr__base p { font-size: 13px; }
+  @media (max-width: 760px) { .ftr__grid { grid-template-columns: 1fr; gap: 28px; } }
+</style>

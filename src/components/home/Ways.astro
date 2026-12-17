@@ -1,0 +1,87 @@
+---
+// "Three ways to train": clinics, open play and private lessons, each with its photos and tags.
+import { Image } from 'astro:assets';
+import adults from '../../assets/img/photo-adults.webp';
+import kids from '../../assets/img/photo-kids.webp';
+import friends from '../../assets/img/photo-friends.webp';
+import family from '../../assets/img/photo-family.webp';
+import type { Dict } from '../../i18n/es';
+
+interface Props { d: Dict }
+const { d } = Astro.props;
+// Photos per way, in the same order as the copy's photo list.
+const photos: Record<string, ImageMetadata[]> = {
+  clinicas: [adults, kids],
+  'open-play': [friends],
+  privadas: [family],
+};
+const icons: Record<string, string> = {
+  clinicas: 'M7 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm10 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19c0-2.8 2.2-5 5-5s5 2.2 5 5m0 0c0-2.8 2.2-5 5-5s5 2.2 5 5',
+  'open-play': 'M4 7h16v13H4zM4 11h16M9 3v4m6-4v4',
+  privadas: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c0-3.9 3.1-7 7-7s7 3.1 7 7',
+};
+---
+<section class="section section--paper" id="formas">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">{d.ways.eyebrow}</p>
+      <h2>{d.ways.title}</h2>
+      <p class="lead">{d.ways.lead}</p>
+    </div>
+    <div class="ways">
+      {d.ways.items.map((w) => (
+        <article class="way reveal" id={w.id}>
+          <header class="way__head">
+            <span class="way__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={icons[w.id]} /></svg>
+            </span>
+            <div>
+              <p class="way__tag">{w.tag}</p>
+              <h3>{w.title}</h3>
+              <p class="way__text">{w.text}</p>
+              <ul class="chips">{w.chips.map((c) => <li>{c}</li>)}</ul>
+            </div>
+          </header>
+          <div class={`way__photos n${w.photos.length}`}>
+            {w.photos.map((p, i) => (
+              <figure>
+                <Image src={photos[w.id][i]} alt={p.alt} widths={[480, 800, 1200]} sizes={w.photos.length > 1 ? '(max-width: 700px) 100vw, 560px' : '(max-width: 1200px) 100vw, 1120px'} />
+                {p.label && <figcaption><strong>{p.label}</strong>{p.sub && <span>{p.sub}</span>}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="ways__closing reveal">{d.ways.closing}</p>
+    <p class="note">{d.ways.photoNote}</p>
+  </div>
+</section>
+
+<style>
+  .ways { display: grid; gap: 22px; }
+  .way { background: var(--paper-2); border-radius: 22px; padding: clamp(20px, 3vw, 32px); box-shadow: 0 1px 2px rgba(16, 36, 31, 0.06), 0 20px 40px -30px rgba(16, 36, 31, 0.3); }
+  .way__head { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start; margin-bottom: 22px; }
+  .way__icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid rgba(16, 36, 31, 0.15); color: var(--violet); }
+  .way__icon svg { width: 24px; height: 24px; }
+  .way__tag { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--violet); }
+  .way h3 { font-size: clamp(24px, 2.6vw, 30px); font-style: italic; font-weight: 800; }
+  .way__text { margin: 8px 0 0; color: var(--paper-muted); max-width: 60ch; }
+  .chips { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips li { font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: #f2f5e2; color: #3d4a0a; border: 1px solid #dfe8b0; }
+  .way__photos { display: grid; gap: 14px; }
+  .way__photos.n2 { grid-template-columns: 1fr 1fr; }
+  .way__photos figure { margin: 0; position: relative; border-radius: 16px; overflow: hidden; background: var(--ink); }
+  .way__photos img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 2 / 1; transition: transform 0.8s var(--ease); }
+  .way__photos.n1 img { aspect-ratio: 2.4 / 1; }
+  .way:hover .way__photos img { transform: scale(1.025); }
+  .way__photos figcaption { position: absolute; inset: auto 0 0; padding: 40px 18px 14px; background: linear-gradient(transparent, rgba(8, 20, 17, 0.85)); color: #fff; display: flex; flex-direction: column; }
+  .way__photos figcaption strong { font-family: var(--display); font-size: 20px; font-style: italic; }
+  .way__photos figcaption span { font-size: 13px; opacity: 0.85; }
+  .ways__closing { margin: 36px 0 0; font-family: var(--display); font-style: italic; font-weight: 700; font-size: clamp(20px, 2.2vw, 26px); max-width: 40ch; }
+  @media (max-width: 700px) {
+    .way__photos.n2 { grid-template-columns: 1fr; }
+    .way__photos.n1 img { aspect-ratio: 16 / 10; }
+    .way__head { grid-template-columns: 1fr; }
+  }
+</style>

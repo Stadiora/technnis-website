@@ -1,0 +1,31 @@
+---
+// The players' page (Spanish at /, English at /en/).
+import Base from '../layouts/Base.astro';
+import Hero from './home/Hero.astro';
+import Ways from './home/Ways.astro';
+import ClassTimeline from './home/ClassTimeline.astro';
+import TargetWall from './home/TargetWall.astro';
+import AppPreview from './home/AppPreview.astro';
+import Studio from './home/Studio.astro';
+import Steps from './home/Steps.astro';
+import LocationFaq from './home/LocationFaq.astro';
+import Register from './home/Register.astro';
+import AcademiesBand from './home/AcademiesBand.astro';
+import { t, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+<Base lang={lang} page="home">
+  <Hero d={d} />
+  <Ways d={d} />
+  <ClassTimeline d={d} />
+  <TargetWall d={d} />
+  <AppPreview d={d} />
+  <Studio d={d} />
+  <Steps d={d} />
+  <LocationFaq d={d} />
+  <Register d={d} />
+  <AcademiesBand d={d} lang={lang} />
+</Base>

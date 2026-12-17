@@ -1,0 +1,135 @@
+---
+// "The app": two phone mock-ups. The first is interactive (count your 10-ball challenge and save it);
+// the second shows the progress chart against the level goal.
+import type { Dict } from '../../i18n/es';
+
+interface Props { d: Dict }
+const { d } = Astro.props;
+const C = d.app.challenge;
+const P = d.app.progress;
+const bars = [
+  { s: 'S1', v: 2 }, { s: 'S3', v: 3 }, { s: 'S5', v: 3 }, { s: 'S7', v: 4 }, { s: 'S9', v: 6 }, { s: 'S11', v: 5 },
+];
+---
+<section class="section section--ink2" id="app">
+  <div class="wrap app">
+    <div class="app__copy reveal">
+      <p class="eyebrow">{d.app.eyebrow}</p>
+      <h2>{d.app.title}</h2>
+      <p class="lead">{d.app.lead}</p>
+      <ul class="app__list">
+        {d.app.bullets.map((b) => <li>{b}</li>)}
+      </ul>
+      <p class="note">{d.app.note}</p>
+    </div>
+
+    <div class="phones reveal">
+      <div class="phone phone--a" data-counter data-goal="3">
+        <p class="phone__try">{d.app.tryIt}</p>
+        <div class="phone__screen">
+          <p class="ph__title">{C.title}</p>
+          <p class="ph__sub">{C.sub}</p>
+          <p class="ph__q">{C.question}</p>
+          <div class="ph__count">
+            <button type="button" class="ph__step" data-step="-1" aria-label={C.minus}>−</button>
+            <p><output data-value aria-live="polite">4</output><span> / 10</span></p>
+            <button type="button" class="ph__step" data-step="1" aria-label={C.plus}>+</button>
+          </div>
+          <p class="ph__row"><span>{C.goal}</span><b data-status data-passed={C.passed} data-notyet={C.notYet}>{C.passed}</b></p>
+          <p class="ph__row ph__row--dim">{C.validated}</p>
+          <button type="button" class="ph__save" data-save data-label={C.save} data-saved={C.saved}>{C.save}</button>
+        </div>
+      </div>
+
+      <div class="phone phone--b" aria-label={P.chartLabel} role="img">
+        <div class="phone__screen">
+          <p class="ph__title">{P.title}</p>
+          <p class="ph__sub">{P.sub}</p>
+          <div class="chart" aria-hidden="true">
+            <div class="chart__goal" style="bottom:50%"><span>{P.goalLine}</span></div>
+            {bars.map((b, i) => (
+              <div class={`chart__col ${i >= 4 ? 'is-hi' : ''}`}>
+                <span class="chart__v">{b.v}</span>
+                <span class="chart__bar" style={`height:${b.v * 10}%`}></span>
+                <span class="chart__s">{b.s}</span>
+              </div>
+            ))}
+          </div>
+          <p class="ph__row"><span>{P.best}</span><b>{P.bestValue}</b></p>
+          <p class="ph__row"><span>{P.level}</span><b class="lvl">P1 → P2</b></p>
+          <p class="ph__next">{P.next}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .app { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .app__list { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 12px; }
+  .app__list li { position: relative; padding-left: 30px; }
+  .app__list li::before { content: ''; position: absolute; left: 0; top: 7px; width: 14px; height: 14px; border-radius: 50%; background: var(--lime); box-shadow: inset -3px -2px 0 rgba(0, 0, 0, 0.12); }
+  .phones { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .phone--b { margin-top: 56px; }
+  .phone__try { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--lime); text-align: center; }
+  .phone__screen { background: #0b1d19; border: 8px solid #20332e; border-radius: 34px; padding: 26px 18px 20px; box-shadow: 0 40px 60px -30px rgba(0, 0, 0, 0.8); min-height: 480px; display: flex; flex-direction: column; }
+  .ph__title { margin: 0; font-weight: 700; font-size: 17px; }
+  .ph__sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .ph__q { margin: 28px 0 0; text-align: center; font-size: 14px; color: #c9d6d1; }
+  .ph__count { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 22px; }
+  .ph__count p { margin: 0; font-family: var(--display); }
+  .ph__count output { font-size: 76px; font-weight: 800; color: var(--lime); line-height: 1; }
+  .ph__count span { font-size: 22px; color: var(--muted); }
+  .ph__step { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: none; font-size: 22px; cursor: pointer; line-height: 1; }
+  .ph__step:hover { border-color: var(--lime); color: var(--lime); }
+  .ph__row { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 8px; padding: 12px 14px; background: var(--ink-3); border-radius: 12px; font-size: 13px; }
+  .ph__row b { color: var(--lime); }
+  .ph__row b.is-no { color: #f0c36a; }
+  .ph__row--dim { color: var(--muted); }
+  .ph__save { margin-top: auto; min-height: 46px; border-radius: 12px; border: 0; background: var(--lime); color: var(--ink); font-weight: 700; cursor: pointer; transition: background 0.2s; }
+  .ph__save.is-saved { background: #2b4a43; color: var(--lime); }
+  .chart { position: relative; height: 200px; margin: 30px 0 18px; display: flex; align-items: flex-end; gap: 8px; padding-bottom: 20px; }
+  .chart__goal { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--lime); margin-bottom: 20px; }
+  .chart__goal span { position: absolute; left: 0; top: -20px; font-size: 11px; font-weight: 700; color: var(--lime); }
+  .chart__col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+  .chart__bar { width: 100%; background: #3a5a52; border-radius: 4px 4px 0 0; }
+  .chart__col.is-hi .chart__bar { background: var(--lime); }
+  .chart__v { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .chart__s { position: absolute; bottom: -20px; font-size: 11px; color: var(--muted); }
+  .lvl { font-family: var(--display); }
+  .ph__next { margin: auto 0 0; font-size: 12px; font-style: italic; color: var(--muted); }
+  @media (max-width: 960px) { .app { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) {
+    .phones { grid-template-columns: 1fr; max-width: 320px; margin-inline: auto; }
+    .phone--b { margin-top: 0; }
+  }
+</style>
+
+<script>
+  // The challenge counter: 0–10, goal status against the P1 goal, and a "saved" confirmation.
+  document.querySelectorAll<HTMLElement>('[data-counter]').forEach((el) => {
+    const out = el.querySelector<HTMLOutputElement>('[data-value]')!;
+    const status = el.querySelector<HTMLElement>('[data-status]')!;
+    const save = el.querySelector<HTMLButtonElement>('[data-save]')!;
+    const goal = Number(el.dataset.goal ?? 3);
+    let v = Number(out.value || out.textContent);
+    const render = () => {
+      out.textContent = String(v);
+      const ok = v >= goal;
+      status.textContent = ok ? status.dataset.passed! : status.dataset.notyet!;
+      status.classList.toggle('is-no', !ok);
+      save.textContent = save.dataset.label!;
+      save.classList.remove('is-saved');
+    };
+    el.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => {
+        v = Math.min(10, Math.max(0, v + Number(b.dataset.step)));
+        render();
+      }),
+    );
+    save.addEventListener('click', () => {
+      save.textContent = save.dataset.saved!;
+      save.classList.add('is-saved');
+    });
+  });
+</script>

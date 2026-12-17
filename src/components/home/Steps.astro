@@ -1,0 +1,35 @@
+---
+// "How it works": five steps from sign-up to the first class.
+import type { Dict } from '../../i18n/es';
+
+interface Props { d: Dict }
+const { d } = Astro.props;
+---
+<section class="section section--paper" id="como-funciona">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">{d.steps.eyebrow}</p>
+      <h2>{d.steps.title}</h2>
+    </div>
+    <ol class="steps reveal">
+      {d.steps.items.map((s, i) => (
+        <li>
+          <span class="steps__n">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+  .steps li { border-top: 2px solid var(--paper-text); padding-top: 18px; }
+  .steps li:last-child { border-color: var(--violet); }
+  .steps__n { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 34px; color: var(--violet); line-height: 1; }
+  .steps h3 { margin-top: 12px; font-size: 20px; }
+  .steps p { margin: 6px 0 0; color: var(--paper-muted); font-size: 15px; }
+  @media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+</style>

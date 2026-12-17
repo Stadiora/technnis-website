@@ -1,0 +1,108 @@
+---
+// Sign-up form. Nothing is stored on this site: submitting opens WhatsApp (or email) with a prefilled message.
+import type { Dict } from '../../i18n/es';
+import { CONTACT } from '../../site.config';
+
+interface Props { d: Dict }
+const { d } = Astro.props;
+const R = d.register;
+const viaWhatsApp = Boolean(CONTACT.whatsapp);
+---
+<section class="section reg" id="registro">
+  <div class="lines" aria-hidden="true"></div>
+  <div class="wrap reg__grid">
+    <div class="reveal">
+      <p class="eyebrow">{R.eyebrow}</p>
+      <h2>{R.title}</h2>
+      <p class="lead">{R.lead}</p>
+    </div>
+    <form
+      class="reg__form reveal"
+      data-reg
+      data-whatsapp={CONTACT.whatsapp}
+      data-email={CONTACT.email}
+      data-msg={R.message}
+      data-l-name={R.labels.name}
+      data-l-who={R.labels.who}
+      data-l-interest={R.labels.interest}
+      novalidate
+    >
+      <label class="fld">
+        <span>{R.name}</span>
+        <input name="name" type="text" autocomplete="name" placeholder={R.namePlaceholder} required />
+        <small class="fld__err" data-err hidden>{R.nameRequired}</small>
+      </label>
+      <fieldset class="fld">
+        <legend>{R.who}</legend>
+        <div class="opts">
+          {R.whoOptions.map((o, i) => (
+            <label class="opt"><input type="radio" name="who" value={o} checked={i === 0} /><span>{o}</span></label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset class="fld">
+        <legend>{R.interest}</legend>
+        <div class="opts">
+          {R.interestOptions.map((o, i) => (
+            <label class="opt"><input type="checkbox" name="interest" value={o} checked={i === 0} /><span>{o}</span></label>
+          ))}
+        </div>
+      </fieldset>
+      <button class="btn btn--lime reg__submit" type="submit">{viaWhatsApp ? R.submit : R.submitEmail}</button>
+      <p class="reg__fine">{viaWhatsApp ? R.fine : R.fineEmail}</p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .reg { background: radial-gradient(900px 500px at 90% 20%, rgba(91, 45, 158, 0.3), transparent 60%), var(--ink); overflow: hidden; }
+  .reg__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; position: relative; }
+  .reg__form { background: var(--ink-2); border: 1px solid var(--line); border-radius: 22px; padding: clamp(22px, 3vw, 34px); display: grid; gap: 22px; }
+  .fld { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
+  .fld > span, .fld legend { font-weight: 600; font-size: 15px; padding: 0; margin-bottom: 8px; }
+  .fld input[type='text'] { min-height: 50px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--ink); color: var(--text); font: inherit; }
+  .fld input[type='text']:focus { outline: 2px solid var(--lime); outline-offset: 1px; border-color: transparent; }
+  .fld input[aria-invalid='true'] { border-color: #f08a6a; }
+  .fld__err { color: #f3a58c; font-size: 13px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt { position: relative; cursor: pointer; }
+  .opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .opt span { display: inline-block; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line-strong); font-size: 14px; font-weight: 600; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+  .opt input:checked + span { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+  .opt input:focus-visible + span { outline: 3px solid var(--lime); outline-offset: 2px; }
+  .reg__submit { width: 100%; min-height: 54px; font-size: 17px; }
+  .reg__fine { margin: -8px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+  @media (max-width: 860px) { .reg__grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  // Builds the sign-up message and opens WhatsApp (or the email app) with it.
+  document.querySelectorAll<HTMLFormElement>('[data-reg]').forEach((form) => {
+    const name = form.querySelector<HTMLInputElement>('input[name="name"]')!;
+    const err = form.querySelector<HTMLElement>('[data-err]')!;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const n = name.value.trim();
+      if (!n) {
+        err.hidden = false;
+        name.setAttribute('aria-invalid', 'true');
+        name.focus();
+        return;
+      }
+      err.hidden = true;
+      name.removeAttribute('aria-invalid');
+      const fd = new FormData(form);
+      const ds = form.dataset;
+      const text = [
+        ds.msg,
+        `${ds.lName}: ${n}`,
+        `${ds.lWho}: ${fd.get('who') ?? ''}`,
+        `${ds.lInterest}: ${fd.getAll('interest').join(', ')}`,
+      ].join('\n');
+      const url = ds.whatsapp
+        ? `https://wa.me/${ds.whatsapp}?text=${encodeURIComponent(text)}`
+        : `mailto:${ds.email}?subject=${encodeURIComponent('TEchNNIS')}&body=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener');
+    });
+  });
+</script>

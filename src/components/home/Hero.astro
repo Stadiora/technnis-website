@@ -1,0 +1,57 @@
+---
+// Home hero: headline, sign-up call to action, opening date and the bay render.
+import { Image } from 'astro:assets';
+import bay from '../../assets/img/bay.jpg';
+import type { Dict } from '../../i18n/es';
+
+interface Props { d: Dict }
+const { d } = Astro.props;
+---
+<section class="hero">
+  <div class="lines" aria-hidden="true"></div>
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow">{d.hero.eyebrow}</p>
+      <h1>{d.hero.title}</h1>
+      <p class="lead">{d.hero.lead}</p>
+      <div class="btn-row">
+        <a class="btn btn--lime" href="#registro">{d.hero.primary}</a>
+        <a class="btn btn--ghost" href="#clase">{d.hero.secondary}</a>
+      </div>
+      <p class="hero__open">{d.hero.opening} <strong>{d.hero.openingStrong}</strong></p>
+    </div>
+    <figure class="hero__media">
+      <Image src={bay} alt={d.hero.imageAlt} widths={[640, 960, 1400, 1930]} sizes="(max-width: 900px) 100vw, 640px" loading="eager" fetchpriority="high" />
+      <figcaption>{d.hero.caption}</figcaption>
+    </figure>
+  </div>
+  <div class="wrap">
+    <ul class="hero__facts">
+      {d.hero.facts.map((f) => (
+        <li><strong>{f.value}</strong><span>{f.label}</span></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; padding: clamp(40px, 6vw, 80px) 0 56px; overflow: hidden; background: radial-gradient(1100px 600px at 85% 10%, rgba(91, 45, 158, 0.22), transparent 60%), radial-gradient(900px 500px at 10% 100%, rgba(29, 110, 79, 0.35), transparent 60%), var(--ink); }
+  .hero__grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(32px, 5vw, 72px); align-items: center; position: relative; }
+  .hero h1 { max-width: 11ch; }
+  .hero__open { margin: 22px 0 0; font-size: 15px; color: var(--muted); max-width: 46ch; }
+  .hero__open strong { color: var(--lime); font-weight: 600; }
+  .hero__media { margin: 0; position: relative; border-radius: 26px; overflow: hidden; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--line); aspect-ratio: 4 / 4.2; }
+  .hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+  .hero__media figcaption { position: absolute; left: 14px; bottom: 14px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--text); background: rgba(13, 34, 30, 0.7); backdrop-filter: blur(6px); padding: 6px 12px; border-radius: 999px; }
+  .hero__facts { list-style: none; margin: 56px 0 0; padding: 26px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .hero__facts li { display: flex; align-items: baseline; gap: 12px; }
+  .hero__facts strong { font-family: var(--display); font-style: italic; font-weight: 800; font-size: clamp(28px, 3vw, 40px); color: var(--lime); line-height: 1; }
+  .hero__facts span { color: var(--muted); font-size: 15px; line-height: 1.3; }
+  @media (max-width: 900px) {
+    .hero__grid { grid-template-columns: 1fr; }
+    .hero__media { aspect-ratio: 4 / 3; }
+  }
+  @media (max-width: 640px) {
+    .hero__facts { grid-template-columns: 1fr; gap: 14px; }
+  }
+</style>

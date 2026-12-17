@@ -1,0 +1,103 @@
+---
+// Sticky top bar: logo, section links for the current page, language switch and the main call to action.
+import { Image } from 'astro:assets';
+import logo from '../assets/img/logo.png';
+import { t, link, type Lang, type PageKey } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  page: PageKey;
+}
+const { lang, page } = Astro.props;
+const d = t(lang);
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const onHome = page === 'home';
+const items = onHome
+  ? [
+      { href: '#formas', label: d.nav.ways },
+      { href: '#clase', label: d.nav.method },
+      { href: '#app', label: d.nav.app },
+      { href: '#ubicacion', label: d.nav.location },
+      { href: '#preguntas', label: d.nav.faq },
+      { href: link('academies', lang), label: d.nav.academies },
+    ]
+  : [
+      { href: link('home', lang), label: d.nav.players },
+      { href: link('home', lang, 'clase'), label: d.nav.method },
+      { href: link('home', lang, 'ubicacion'), label: d.nav.location },
+    ];
+const cta = onHome ? { href: '#registro', label: d.nav.cta } : { href: '#contacto', label: d.nav.ctaAcademies };
+---
+<header class="hdr" data-hdr>
+  <div class="wrap hdr__in">
+    <a class="hdr__logo" href={link('home', lang)} aria-label={d.nav.home}>
+      <Image src={logo} alt="TEchNNIS" width={180} densities={[1, 2]} loading="eager" />
+    </a>
+    <button class="hdr__toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-toggle>
+      <span class="sr">{d.nav.menu}</span>
+      <span class="bars" aria-hidden="true"><i></i><i></i></span>
+    </button>
+    <nav class="hdr__nav" id="site-nav" aria-label={d.nav.menu}>
+      <ul>
+        {items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+      </ul>
+      <div class="hdr__end">
+        <a class="hdr__lang" href={link(page, other)} hreflang={other} lang={other} aria-label={d.nav.switchTo}>
+          {d.nav.switchShort}
+        </a>
+        <a class="btn btn--lime hdr__cta" href={cta.href}>{cta.label}</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .hdr { position: sticky; top: 0; z-index: 50; background: rgba(13, 34, 30, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid transparent; transition: border-color 0.3s, background 0.3s; }
+  .hdr.is-scrolled { border-color: var(--line); background: rgba(13, 34, 30, 0.92); }
+  .hdr__in { display: flex; align-items: center; gap: 24px; min-height: 72px; }
+  .hdr__logo { flex: none; display: block; }
+  .hdr__logo img { width: 160px; height: auto; }
+  .hdr__nav { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .hdr__nav ul { display: flex; gap: 4px; list-style: none; margin: 0 auto; padding: 0; }
+  .hdr__nav ul a { display: block; padding: 8px 12px; border-radius: 8px; font-size: 15px; font-weight: 500; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .hdr__nav ul a:hover { color: var(--text); }
+  .hdr__end { display: flex; align-items: center; gap: 10px; }
+  .hdr__lang { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-decoration: none; }
+  .hdr__lang:hover { border-color: var(--lime); color: var(--lime); }
+  .hdr__cta { min-height: 42px; padding: 0 20px; font-size: 15px; }
+  .hdr__toggle { display: none; margin-left: auto; width: 44px; height: 44px; border: 1px solid var(--line-strong); border-radius: 12px; background: none; cursor: pointer; }
+  .bars { display: grid; gap: 6px; width: 18px; margin: auto; }
+  .bars i { display: block; height: 2px; background: var(--text); border-radius: 2px; transition: transform 0.25s var(--ease); }
+  .hdr__toggle[aria-expanded='true'] .bars i:first-child { transform: translateY(4px) rotate(45deg); }
+  .hdr__toggle[aria-expanded='true'] .bars i:last-child { transform: translateY(-4px) rotate(-45deg); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 1040px) {
+    .hdr__toggle { display: block; }
+    .hdr__nav { position: absolute; inset: 72px 0 auto; flex-direction: column; align-items: stretch; gap: 16px; padding: 12px 20px 24px; background: var(--ink); border-bottom: 1px solid var(--line); display: none; }
+    .hdr__nav.is-open { display: flex; }
+    .hdr__nav ul { flex-direction: column; margin: 0; }
+    .hdr__nav ul a { padding: 12px 4px; font-size: 18px; color: var(--text); border-bottom: 1px solid var(--line); border-radius: 0; }
+    .hdr__end { justify-content: space-between; }
+    .hdr__cta { flex: 1; min-height: 48px; }
+  }
+</style>
+
+<script>
+  // Mobile menu toggle, closing on link tap; adds a border once the page scrolls.
+  const hdr = document.querySelector<HTMLElement>('[data-hdr]');
+  const btn = document.querySelector<HTMLButtonElement>('[data-toggle]');
+  const nav = document.getElementById('site-nav');
+  if (hdr && btn && nav) {
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('is-open', open);
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && set(false));
+    const onScroll = () => hdr.classList.toggle('is-scrolled', window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+</script>

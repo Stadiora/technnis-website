@@ -1,0 +1,139 @@
+---
+// "The class": an interactive 50-minute timeline (tap a block to read it) and the drill progression.
+import type { Dict } from '../../i18n/es';
+
+interface Props { d: Dict }
+const { d } = Astro.props;
+type Kind = 'warm' | 'drill' | 'challenge' | 'group' | 'cool';
+// The class plan format from the coach app: 5 warm-up, 7 drills x 5 (the 5th is the counted x/10), 6 group, 4 cool-down.
+const blocks: { kind: Kind; min: number; n?: number }[] = [
+  { kind: 'warm', min: 5 },
+  { kind: 'drill', min: 5, n: 1 },
+  { kind: 'drill', min: 5, n: 2 },
+  { kind: 'drill', min: 5, n: 3 },
+  { kind: 'drill', min: 5, n: 4 },
+  { kind: 'challenge', min: 5, n: 5 },
+  { kind: 'drill', min: 5, n: 6 },
+  { kind: 'drill', min: 5, n: 7 },
+  { kind: 'group', min: 6 },
+  { kind: 'cool', min: 4 },
+];
+let t0 = 0;
+const timed = blocks.map((b) => {
+  const start = t0;
+  t0 += b.min;
+  return { ...b, start, end: t0 };
+});
+const T = d.timeline.blocks;
+const short = (b: (typeof timed)[number]) => (b.kind === 'challenge' ? 'x/10' : b.n ? String(b.n) : T[b.kind].label);
+---
+<section class="section" id="clase">
+  <div class="lines" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">{d.timeline.eyebrow}</p>
+      <h2>{d.timeline.title}</h2>
+      <p class="lead">{d.timeline.lead}</p>
+    </div>
+
+    <div class="tl reveal" data-tl>
+      <div class="tl__top">
+        <strong>{d.timeline.total}</strong>
+        <span>{d.timeline.hint}</span>
+      </div>
+      <div class="tl__bar" role="group" aria-label={d.timeline.total}>
+        {timed.map((b, i) => (
+          <button
+            type="button"
+            class={`tl__seg k-${b.kind}`}
+            style={`flex-grow:${b.min}`}
+            aria-pressed={i === 5 ? 'true' : 'false'}
+            data-title={b.kind === 'drill' ? `${T.drill.title} · ${b.n}` : T[b.kind].title}
+            data-text={T[b.kind].text}
+            data-time={`${b.start}′–${b.end}′ · ${b.min}′`}
+          >
+            <span class="tl__lbl">{short(b)}</span>
+            <span class="tl__min">{b.min}′</span>
+          </button>
+        ))}
+      </div>
+      <div class="tl__ticks" aria-hidden="true"><span>0′</span><span>10′</span><span>20′</span><span>30′</span><span>40′</span><span>50′</span></div>
+      <div class="tl__detail" aria-live="polite">
+        <p class="tl__time" data-time-out>{`${timed[5].start}′–${timed[5].end}′ · 5′`}</p>
+        <h3 data-title-out>{T.challenge.title}</h3>
+        <p data-text-out>{T.challenge.text}</p>
+      </div>
+    </div>
+
+    <div class="prog reveal">
+      <h3>{d.timeline.progressionTitle}</h3>
+      <ol>
+        {d.timeline.steps.map((s, i) => (
+          <li class={i === d.timeline.steps.length - 1 ? 'is-goal' : ''}>
+            <span class="prog__n">{String(i + 1).padStart(2, '0')}</span>
+            <strong>{s.title}</strong>
+            <span>{s.text}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="note">{d.timeline.progressionNote}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tl { background: var(--ink-2); border: 1px solid var(--line); border-radius: 22px; padding: clamp(18px, 3vw, 30px); }
+  .tl__top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+  .tl__top strong { font-family: var(--display); font-size: 24px; font-style: italic; }
+  .tl__top span { font-size: 13px; color: var(--muted); }
+  .tl__bar { display: flex; gap: 5px; }
+  .tl__seg { flex-basis: 0; min-width: 0; height: 74px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--ink-3); cursor: pointer; text-align: left; padding: 9px 10px; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s var(--ease), border-color 0.2s, background 0.2s; }
+  .tl__seg:hover { transform: translateY(-2px); border-color: var(--lime); }
+  .tl__seg[aria-pressed='true'] { outline: 2px solid var(--lime); outline-offset: 2px; }
+  .tl__lbl { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tl__min { font-size: 12px; color: var(--muted); }
+  .k-warm, .k-cool { background: #2b4a43; }
+  .k-challenge { background: #3b4d10; border-color: rgba(182, 210, 42, 0.5); }
+  .k-challenge .tl__lbl { color: var(--lime); }
+  .k-group { background: var(--violet); border-color: rgba(183, 156, 240, 0.5); }
+  .k-group .tl__min { color: #d9ccf6; }
+  .tl__ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .tl__detail { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); min-height: 118px; }
+  .tl__time { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--lime); letter-spacing: 0.04em; }
+  .tl__detail h3 { font-size: 24px; font-style: italic; }
+  .tl__detail p:last-child { margin: 8px 0 0; color: var(--muted); max-width: 64ch; }
+  .prog { margin-top: 56px; }
+  .prog > h3 { font-size: 22px; margin-bottom: 22px; }
+  .prog ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; counter-reset: p; }
+  .prog li { position: relative; display: flex; flex-direction: column; gap: 4px; padding-top: 16px; border-top: 2px solid var(--line-strong); }
+  .prog li.is-goal { border-color: var(--lime); }
+  .prog li.is-goal strong { color: var(--lime); }
+  .prog__n { font-family: var(--display); font-style: italic; font-weight: 800; color: var(--muted); font-size: 14px; }
+  .prog strong { font-family: var(--display); font-size: 19px; line-height: 1.2; }
+  .prog li > span:last-child { color: var(--muted); font-size: 14px; }
+  @media (max-width: 760px) {
+    .tl__seg { height: 60px; padding: 6px; }
+    .tl__min { display: none; }
+    .tl__lbl { font-size: 12px; text-align: center; }
+    .tl__bar { gap: 3px; }
+    .prog ol { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  // Shows the tapped block's title, time and description under the bar.
+  document.querySelectorAll<HTMLElement>('[data-tl]').forEach((tl) => {
+    const segs = tl.querySelectorAll<HTMLButtonElement>('.tl__seg');
+    const time = tl.querySelector('[data-time-out]')!;
+    const title = tl.querySelector('[data-title-out]')!;
+    const text = tl.querySelector('[data-text-out]')!;
+    segs.forEach((s) =>
+      s.addEventListener('click', () => {
+        segs.forEach((o) => o.setAttribute('aria-pressed', String(o === s)));
+        time.textContent = s.dataset.time ?? '';
+        title.textContent = s.dataset.title ?? '';
+        text.textContent = s.dataset.text ?? '';
+      }),
+    );
+  });
+</script>

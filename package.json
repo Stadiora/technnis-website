@@ -1,0 +1,22 @@
+{
+  "name": "technnis-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "TEchNNIS website: Spanish first, with an English version. Static Astro site for GitHub Pages.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

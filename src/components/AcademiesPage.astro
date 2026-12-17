@@ -1,0 +1,283 @@
+---
+// The academies and clubs page (Spanish at /academias/, English at /en/academies/).
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import studio from '../assets/img/studio.jpg';
+import classPlan from '../assets/img/class-plan.jpg';
+import adminBays from '../assets/img/admin-bays.jpg';
+import { t, type Lang } from '../i18n';
+import { CONTACT } from '../site.config';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const A = d.ac;
+const problemIcons = [
+  'M4 6h16v14H4zM4 10h16M9 3v4m6-4v4',
+  'M9 4a3 3 0 0 0-3 3v1a3 3 0 0 0-2 5 3 3 0 0 0 3 5 3 3 0 0 0 5 1V5a3 3 0 0 0-3-1Zm6 0a3 3 0 0 1 3 3v1a3 3 0 0 1 2 5 3 3 0 0 1-3 5 3 3 0 0 1-5 1',
+  'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3 15h2',
+  'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10ZM6 12h3l2-3 2 5 2-2h3',
+];
+const wa = CONTACT.whatsapp ? `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(d.contact.whatsappAcademy)}` : '';
+---
+<Base lang={lang} page="academies">
+  <section class="ah">
+    <div class="lines" aria-hidden="true"></div>
+    <div class="wrap ah__grid">
+      <div>
+        <p class="eyebrow">{A.hero.eyebrow}</p>
+        <h1>{A.hero.title}</h1>
+        <p class="lead">{A.hero.lead}</p>
+        <div class="btn-row">
+          <a class="btn btn--lime" href="#contacto">{A.hero.primary}</a>
+          <a class="btn btn--ghost" href="#incluye">{A.hero.secondary}</a>
+        </div>
+      </div>
+      <figure class="ah__media">
+        <Image src={studio} alt={A.hero.imageAlt} widths={[640, 1000, 1375]} sizes="(max-width: 900px) 100vw, 560px" loading="eager" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">{A.problem.eyebrow}</p>
+        <h2>{A.problem.title}</h2>
+      </div>
+      <div class="pb reveal">
+        {A.problem.items.map((p, i) => (
+          <div class="pb__card">
+            <span class="pb__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={problemIcons[i]} /></svg></span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </div>
+        ))}
+        <div class="pb__q"><span aria-hidden="true">?</span><p>{A.problem.question}</p></div>
+      </div>
+      <ul class="pb__pts reveal">
+        {A.problem.points.map((p) => <li><strong>{p.strong}</strong>{p.rest}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="incluye">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">{A.offer.eyebrow}</p>
+        <h2>{A.offer.title}</h2>
+        <p class="lead">{A.offer.lead}</p>
+      </div>
+      <div class="grid-4 reveal">
+        {A.offer.items.map((o, i) => (
+          <div class="card of">
+            <span class="of__n">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{o.title}</h3>
+            <p>{o.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">{A.products.eyebrow}</p>
+        <h2>{A.products.title}</h2>
+      </div>
+      <div class="cmp reveal" role="table">
+        <div class="cmp__row cmp__headrow" role="row">
+          <span role="columnheader"></span>
+          <div class="cmp__h cmp__h--studio" role="columnheader"><strong>{A.products.studio.name}</strong><span>{A.products.studio.sub}</span></div>
+          <div class="cmp__h cmp__h--academy" role="columnheader"><strong>{A.products.academy.name}</strong><span>{A.products.academy.sub}</span></div>
+        </div>
+        {A.products.rows.map((r) => (
+          <div class="cmp__row" role="row">
+            <span class="cmp__label" role="rowheader">{r.label}</span>
+            <span role="cell" data-col={A.products.studio.name}>{r.studio}</span>
+            <span role="cell" data-col={A.products.academy.name}>{r.academy}</span>
+          </div>
+        ))}
+      </div>
+      <p class="note">{A.products.note}</p>
+    </div>
+  </section>
+
+  <section class="section section--ink2" id="coaches">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">{A.coach.eyebrow}</p>
+        <h2>{A.coach.title}</h2>
+      </div>
+      <ol class="cs reveal">
+        {A.coach.steps.map((s, i) => (
+          <li><span>{i + 1}</span><div><h3>{s.title}</h3><p>{s.text}</p></div></li>
+        ))}
+      </ol>
+      <div class="shots reveal">
+        <figure>
+          <Image src={classPlan} alt={A.coach.shots.plan.alt} widths={[800, 1600]} sizes="(max-width: 1200px) 100vw, 1180px" />
+          <figcaption>{A.coach.shots.plan.caption}</figcaption>
+        </figure>
+        <figure>
+          <Image src={adminBays} alt={A.coach.shots.bays.alt} widths={[800, 1162]} sizes="(max-width: 1200px) 100vw, 1180px" />
+          <figcaption>{A.coach.shots.bays.caption}</figcaption>
+        </figure>
+      </div>
+      <p class="note">{A.coach.note}</p>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="medicion">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">{A.measure.eyebrow}</p>
+        <h2>{A.measure.title}</h2>
+      </div>
+      <div class="ms reveal">
+        {A.measure.levels.map((l, i) => (
+          <div class={`ms__lvl ${i === 0 ? 'is-now' : ''}`}>
+            <span class="ms__k">{'ABC'[i]}</span>
+            <p class="ms__tag">{l.tag}</p>
+            <h3>{l.title}</h3>
+            <p>{l.text}</p>
+          </div>
+        ))}
+      </div>
+      <div class="ms__machine reveal">
+        <span class="ms__tag2">{A.measure.machine.tag}</span>
+        <h3>{A.measure.machine.title}</h3>
+        <p>{A.measure.machine.text}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap pf reveal">
+      <div>
+        <p class="eyebrow">{A.platform.eyebrow}</p>
+        <h2>{A.platform.title}</h2>
+        <p class="lead">{A.platform.lead}</p>
+        <a class="btn btn--ghost pf__link" href="https://stadioralabs.com" rel="noopener" target="_blank">{A.platform.link} ↗</a>
+      </div>
+      <div class="pf__stack" aria-hidden="true">
+        <div class="pf__layer pf__layer--top">TEchNNIS<span>{d.nav.method} · {d.wall.eyebrow} · App</span></div>
+        <div class="pf__layer">
+          Stadiora Labs · Aria
+          <ul>{A.platform.chips.map((c) => <li>{c}</li>)}</ul>
+        </div>
+      </div>
+      <ul class="sr-list">{A.platform.chips.map((c) => <li>{c}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section ct" id="contacto">
+    <div class="wrap ct__in reveal">
+      <p class="eyebrow">{d.contact.academies.eyebrow}</p>
+      <h2>{d.contact.academies.title}</h2>
+      <p class="lead">{d.contact.academies.lead}</p>
+      <div class="btn-row">
+        {wa && <a class="btn btn--lime" href={wa} rel="noopener" target="_blank">{d.contact.whatsapp}</a>}
+        {CONTACT.email && <a class="btn btn--ghost" href={`mailto:${CONTACT.email}?subject=${encodeURIComponent(A.hero.eyebrow)}`}>{d.contact.email}</a>}
+        {CONTACT.instagram && <a class="btn btn--ghost" href={`https://instagram.com/${CONTACT.instagram}`} rel="noopener" target="_blank">{d.contact.instagram}</a>}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ah { position: relative; overflow: hidden; padding: clamp(40px, 6vw, 88px) 0 clamp(64px, 8vw, 104px); background: radial-gradient(1000px 600px at 90% 0%, rgba(91, 45, 158, 0.3), transparent 60%), var(--ink); }
+  .ah__grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 5vw, 64px); align-items: center; position: relative; }
+  .ah h1 { font-size: clamp(38px, 5.2vw, 68px); max-width: 14ch; }
+  .ah__media { margin: 0; border-radius: 26px; overflow: hidden; aspect-ratio: 1; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--line); }
+  .ah__media img { width: 100%; height: 100%; object-fit: cover; }
+
+  .pb { display: grid; grid-template-columns: repeat(4, 1fr) 1.1fr; gap: 14px; align-items: stretch; }
+  .pb__card { background: var(--paper-2); border-radius: 18px; padding: 22px; }
+  .pb__ic { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--ink); color: var(--lime); margin-bottom: 16px; }
+  .pb__ic svg { width: 24px; height: 24px; }
+  .pb__card h3 { font-size: 18px; }
+  .pb__card p { margin: 4px 0 0; color: var(--paper-muted); font-size: 15px; }
+  .pb__q { background: var(--violet); color: #fff; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; justify-content: center; }
+  .pb__q span { font-family: var(--display); font-weight: 800; font-size: 72px; line-height: 1; }
+  .pb__q p { margin: 8px 0 0; font-weight: 700; font-size: 18px; }
+  .pb__pts { list-style: none; padding: 0; margin: 34px 0 0; display: grid; gap: 10px; font-size: 18px; }
+  .pb__pts strong { color: var(--paper-text); }
+  .pb__pts li { color: var(--paper-muted); }
+
+  .of__n { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 30px; color: var(--lime); }
+  .of h3 { margin-top: 12px; font-size: 24px; font-style: italic; }
+
+  .cmp { background: var(--paper-2); border-radius: 22px; overflow: hidden; }
+  .cmp__row { display: grid; grid-template-columns: 0.6fr 1fr 1fr; gap: 16px; padding: 18px 24px; border-top: 1px solid rgba(16, 36, 31, 0.08); align-items: start; }
+  .cmp__headrow { border-top: 0; padding-top: 24px; }
+  .cmp__h { border-radius: 14px; padding: 14px 18px; display: flex; flex-direction: column; }
+  .cmp__h strong { font-family: var(--display); font-size: 19px; }
+  .cmp__h span { font-size: 14px; opacity: 0.85; }
+  .cmp__h--studio { background: var(--ink); color: var(--lime); }
+  .cmp__h--studio span { color: var(--text); }
+  .cmp__h--academy { background: var(--violet); color: #fff; }
+  .cmp__label { font-weight: 700; }
+  .cmp__row > span[role='cell'] { color: var(--paper-muted); }
+
+  .cs { list-style: none; margin: 0 0 40px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .cs li { display: grid; grid-template-columns: auto 1fr; gap: 16px; background: var(--ink-3); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+  .cs li > span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--lime); color: var(--ink); font-weight: 800; font-family: var(--display); }
+  .cs h3 { font-size: 20px; }
+  .cs p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+  .shots { display: grid; gap: 22px; }
+  .shots figure { margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--line-strong); background: #0b1d19; }
+  .shots figcaption { padding: 12px 16px; font-size: 14px; font-weight: 600; color: var(--muted); border-top: 1px solid var(--line); }
+
+  .ms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .ms__lvl { background: var(--paper-2); border-radius: 18px; padding: 24px; position: relative; }
+  .ms__lvl.is-now { background: var(--ink); color: var(--text); }
+  .ms__lvl.is-now p { color: #c9d6d1; }
+  .ms__k { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 56px; line-height: 1; color: var(--violet); }
+  .ms__lvl.is-now .ms__k { color: var(--lime); }
+  .ms__tag { margin: 8px 0 4px !important; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--violet) !important; }
+  .ms__lvl.is-now .ms__tag { color: var(--lime) !important; }
+  .ms__lvl h3 { font-size: 21px; }
+  .ms__lvl p { margin: 6px 0 0; color: var(--paper-muted); }
+  .ms__machine { margin-top: 16px; border: 1.5px dashed rgba(91, 45, 158, 0.45); border-radius: 18px; padding: 24px; }
+  .ms__machine h3 { font-size: 21px; margin-top: 10px; }
+  .ms__machine p { margin: 6px 0 0; color: var(--paper-muted); max-width: 70ch; }
+  .ms__tag2 { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--violet); color: #fff; }
+
+  .pf { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .pf__link { margin-top: 28px; }
+  .pf__stack { display: grid; gap: 10px; }
+  .pf__layer { border-radius: 18px; padding: 22px 24px; background: var(--ink-2); border: 1px solid var(--line); font-family: var(--display); font-weight: 700; font-size: 20px; }
+  .pf__layer--top { background: linear-gradient(120deg, var(--violet), #3c1d6d); border: 0; }
+  .pf__layer span { display: block; font-family: var(--body); font-weight: 500; font-size: 14px; color: #e3d8fa; margin-top: 4px; }
+  .pf__layer ul { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .pf__layer li { font-family: var(--body); font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--muted); }
+  .sr-list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  .ct { background: radial-gradient(800px 400px at 50% 0%, rgba(182, 210, 42, 0.12), transparent 70%), var(--ink); text-align: center; }
+  .ct__in { display: flex; flex-direction: column; align-items: center; }
+  .ct h2 { max-width: 20ch; }
+  .ct .lead { margin-inline: auto; }
+  .ct .btn-row { justify-content: center; }
+
+  @media (max-width: 1000px) {
+    .pb { grid-template-columns: repeat(2, 1fr); }
+    .pb__q { grid-column: span 2; flex-direction: row; align-items: center; gap: 16px; }
+    .pb__q p { margin: 0; }
+  }
+  @media (max-width: 900px) {
+    .ah__grid, .pf { grid-template-columns: 1fr; }
+    .ah__media { aspect-ratio: 4 / 3; }
+    .cs, .ms { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 680px) {
+    .cmp__headrow { display: none; }
+    .cmp__row { grid-template-columns: 1fr; gap: 6px; }
+    .cmp__row > span[role='cell']::before { content: attr(data-col); display: block; font-size: 12px; font-weight: 700; color: var(--violet); }
+  }
+  @media (max-width: 520px) {
+    .pb { grid-template-columns: 1fr; }
+    .pb__q { grid-column: auto; }
+  }
+</style>

@@ -1,0 +1,53 @@
+---
+// "The studio": concept renders of the bay, the target wall, the fitness area and the restrooms.
+import { Image } from 'astro:assets';
+import bay from '../../assets/img/bay.jpg';
+import wall from '../../assets/img/wall.jpg';
+import training from '../../assets/img/training.jpg';
+import restroom from '../../assets/img/restroom.jpg';
+import type { Dict } from '../../i18n/es';
+
+interface Props { d: Dict }
+const { d } = Astro.props;
+const S = d.studio.items;
+const tiles = [
+  { img: wall, ...S.wall, cls: 'big' },
+  { img: bay, ...S.bay, cls: '' },
+  { img: training, ...S.training, cls: '' },
+  { img: restroom, ...S.restroom, cls: 'tall' },
+];
+---
+<section class="section" id="estudio">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">{d.studio.eyebrow}</p>
+      <h2>{d.studio.title}</h2>
+      <p class="lead">{d.studio.lead}</p>
+    </div>
+    <div class="gal reveal">
+      {tiles.map((t) => (
+        <figure class={t.cls}>
+          <Image src={t.img} alt={t.alt} widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 600px" />
+          <figcaption>{t.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <p class="note">{d.studio.note}</p>
+  </div>
+</section>
+
+<style>
+  .gal { display: grid; grid-template-columns: 1.4fr 1fr 0.8fr; grid-template-rows: 260px 260px; gap: 14px; }
+  .gal figure { margin: 0; position: relative; border-radius: 18px; overflow: hidden; background: var(--ink-2); }
+  .gal .big { grid-row: span 2; }
+  .gal .tall { grid-row: span 2; grid-column: 3; grid-row-start: 1; }
+  .gal img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease); }
+  .gal figure:hover img { transform: scale(1.03); }
+  .gal figcaption { position: absolute; inset: auto 0 0; padding: 36px 16px 12px; font-weight: 600; font-size: 14px; background: linear-gradient(transparent, rgba(8, 20, 17, 0.85)); }
+  @media (max-width: 860px) {
+    .gal { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    .gal figure { aspect-ratio: 4 / 3; }
+    .gal .big { grid-column: span 2; grid-row: auto; aspect-ratio: 4 / 3; }
+    .gal .tall { grid-column: auto; grid-row: auto; }
+  }
+</style>
