@@ -36,7 +36,7 @@ const { d } = Astro.props;
         {d.faq.items.map((f) => (
           <details>
             <summary>{f.q}</summary>
-            <p>{f.a}</p>
+            <p>{f.a}{f.cta && <> <a href="#registro">{f.cta}</a></>}</p>
           </details>
         ))}
       </div>
@@ -60,5 +60,6 @@ const { d } = Astro.props;
   .faq details[open] summary::after { transform: rotate(-135deg); top: 28px; }
   .faq summary:hover { color: var(--violet); }
   .faq details p { margin: 0 0 20px; color: var(--paper-muted); max-width: 60ch; }
+  .faq details p a { color: var(--violet); font-weight: 600; }
   @media (max-width: 860px) { .lf__grid { grid-template-columns: 1fr; } }
 </style>
